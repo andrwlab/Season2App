@@ -2,7 +2,7 @@ export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 1920;
 
 // Shared by the worker and the native canvas fallback. No video encoder is loaded.
-export async function compressMomentImage(file: File): Promise<Blob> {
+export async function compressMomentImage(file: File, maxEdge = MAX_IMAGE_EDGE): Promise<Blob> {
   let source: ImageBitmap | HTMLImageElement;
   let objectUrl: string | undefined;
   if (typeof createImageBitmap === "function") {
@@ -24,7 +24,7 @@ export async function compressMomentImage(file: File): Promise<Blob> {
     const width = "naturalWidth" in source ? source.naturalWidth : source.width;
     const height = "naturalHeight" in source ? source.naturalHeight : source.height;
     if (!width || !height) throw new Error("Invalid photo dimensions.");
-    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(width, height));
+    const scale = Math.min(1, maxEdge / Math.max(width, height));
     const targetWidth = Math.max(1, Math.round(width * scale));
     const targetHeight = Math.max(1, Math.round(height * scale));
     const canvas = typeof OffscreenCanvas === "function"
