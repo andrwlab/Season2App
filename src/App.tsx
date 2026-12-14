@@ -5,6 +5,8 @@ import { BrowserRouter as Router, Navigate, Routes, Route, useLocation, useParam
 import ProtectedRoute from './ProtectedRoute';
 import Navbar from './Navbar';
 import Home from './pages/Home';
+import { SeasonProvider } from './hooks/useSeason';
+const SeasonThree = lazy(() => import('./season3/SeasonThree'));
 
 const Admin = lazy(() => import('./pages/Admin'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
@@ -51,8 +53,14 @@ function AppShell() {
     };
   }, [isChampionsSurface]);
 
+  if (/^\/volleyball\/season-3(?:\/|$)/.test(location.pathname)) {
+    return <Suspense fallback={<div className="p-6" role="status">Loading SABIS Volleyball…</div>}>
+      <Routes><Route path="/volleyball/season-3/*" element={<SeasonThree />} /></Routes>
+    </Suspense>;
+  }
+
   return (
-    <>
+    <SeasonProvider>
       {!isPilotSurface && <Navbar />}
       {isChampionsSurface && <div className="champions-global-curtain" aria-hidden="true" />}
       <Suspense fallback={<div className="p-6 text-muted">Loading...</div>}>
@@ -103,7 +111,7 @@ function AppShell() {
           />
         </Routes>
       </Suspense>
-    </>
+    </SeasonProvider>
   );
 }
 

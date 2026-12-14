@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#06145f" />
-    <link rel="preload" as="image" href="champions-matchday-1.webp" fetchpriority="high" />
     <title>Sabis Sports Live</title>
     <script>
       (function (l) {
@@ -17,6 +16,14 @@
             })
             .join("?");
           window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+        if (!/\/volleyball\/season-3(?:\/|$)/.test(l.pathname)) {
+          var poster = document.createElement("link");
+          poster.rel = "preload";
+          poster.as = "image";
+          poster.href = "%BASE_URL%champions-matchday-1.webp";
+          poster.fetchPriority = "high";
+          document.head.appendChild(poster);
         }
       })(window.location);
     </script>
