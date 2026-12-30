@@ -1,0 +1,38 @@
+#app .md-select{display:flex;background:#19191f;border-radius:12px;padding:3px;margin:0 0 16px}
+#app .md-select button{flex:1;background:transparent;border:0;color:white;font:700 13px Jakarta;padding:9px 0;border-radius:10px;cursor:pointer}
+#app .md-select [aria-pressed=true]{background:var(--lime);color:black}
+#app .matchCard.fixture{isolation:isolate;position:relative;overflow:hidden;border:0;background:#15151b;grid-template-columns:34% 32% 34%;min-height:86px;margin:10px 0}
+#app .fixture .side{font-size:clamp(9px,2.8vw,13px);gap:7px;padding:17px 0 9px;white-space:nowrap}
+#app .fixture .side .icon{width:40px;height:40px}
+#app .fixture .middle{gap:5px}
+#app .fixture .middle strong{font-size:clamp(20px,6.4vw,30px)}
+#app .fixture small:first-child{text-transform:uppercase;font-size:10px;font-weight:700}
+#app .fixture .side:before{content:'';position:absolute;inset:0 58% 0 0;z-index:-1;pointer-events:none}
+#app .fixture .side:last-child:before{inset:0 0 0 58%;transform:scaleX(-1)}
+#app .matchCard.pending{min-height:127px}
+#app .pending .side{gap:10px;padding-top:25px}
+#app .pending .side .icon{width:63px;height:63px;filter:drop-shadow(0 3px 5px black)}
+#app .pending .side:before{background:linear-gradient(90deg,transparent 38%,#15151b),linear-gradient(transparent 40%,#040408ee),var(--shade),var(--texture) center/cover}
+#app .pending .middle strong{font-size:clamp(16px,5vw,23px)}
+#app .pending .middle small{color:var(--lime)}
+#app .matchCard.battle{background:black;min-height:clamp(138px,40vw,205px);grid-template-columns:36% 28% 36%;border-radius:0}
+#app .matches .battle{margin-inline:-14px}
+#app .battle .side{justify-content:flex-end;padding-bottom:14px;font-size:clamp(10px,3.2vw,15px);text-shadow:0 1px 5px black}
+#app .battle .side:before{background:linear-gradient(transparent 48%,black 94%),var(--animal) right top/auto 100% no-repeat;inset:0 56% 0 0;mask-image:linear-gradient(90deg,black 76%,transparent)}
+#app .battle .side:last-child:before{inset:0 0 0 56%}
+#app .battle .crest,#app .faceoff:has(.fixture)>.art,#app .faceoff:has(.fixture):before{display:none}
+#app .battle .middle{padding-bottom:25px;gap:8px}
+#app .battle .middle strong{font-size:clamp(24px,8vw,39px);letter-spacing:-1px;text-shadow:0 1px 6px black}
+#app .battle .middle small{letter-spacing:0;color:#bbb}
+#app .faceoff .fixture{margin:0}
+#app .faceoff .fixture:not(.battle) .side{gap:8px;padding-top:20px}
+#app .fixture[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#app .fixture .live:before{animation:none}}
+#app .match01 .livewrap .hero{background:black}
+#app .match01 .hero .clubs .crest{display:none}
+#app .match01 .hero .art{inset:0 auto auto 0;width:44%;height:90%;background-size:115% auto;background-position:right center;transform:none;mask-image:linear-gradient(90deg,black 73%,transparent)}
+#app .match01 .hero .art0{background-image:url('./assets/matches/Red-Flame-Dragons/live.webp')}
+#app .match01 .hero .art1{left:auto;right:0;transform:scaleX(-1);background-image:url('./assets/matches/Blue-Raptors/live.webp')}
+#app .match01 .hero .clubs{margin-top:22px;text-shadow:0 1px 4px black}
+#app .match01 .hero .score{font-size:clamp(32px,9vw,43px)}
+#app .fixture .side{position:static}

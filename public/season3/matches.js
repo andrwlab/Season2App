@@ -1,0 +1,72 @@
+(() => {
+  // Demo data. A live match marks the start of MD4 in the static preview.
+  const rounds = [
+    ['match04','match13','match25'],['match05','match14','match23'],
+    ['match02','match15','match34'],['match01','pre24','pre35'],['pre03','pre12','pre45']
+  ]
+  const teams = ['Red-Flame-Dragons','Blue-Raptors','Green-Vipers','Pink-Panthers','White-Hawks','Black-Mambas']
+  const panama = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Panama',year:'numeric',month:'2-digit',day:'2-digit'})
+  const list = document.querySelector('.screen.matches .pad')
+  const cards = [...list.querySelectorAll('.matchCard')]
+  const key = el => el.querySelector('.middle').htmlFor
+  const day = id => rounds.findIndex(r => r.includes(id))+1
+  const current = day(key(cards.find(el=>el.classList.contains('livecard')) || cards[0]))
+  const nav = document.createElement('div')
+  nav.className='md-select'
+  const footer=list.querySelector('footer')
+  function select(n){
+    for (const card of cards) card.hidden=day(key(card))!==n
+    Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i+1===n)))
+  }
+  rounds.forEach((_,i)=>{
+    const button=document.createElement('button')
+    button.textContent='MD '+(i+1)
+    button.onclick=()=>select(i+1)
+    nav.append(button)
+  })
+  list.replaceChildren(nav,...cards,footer)
+  select(current)
+  const finals=[]
+  document.querySelectorAll('.screen.dashboard .matchCard,.screen.matches .matchCard,.screen.matchView .faceoff .matchCard').forEach(card=>{
+    const mid=card.querySelector('.middle')
+    const id=mid.htmlFor || [...card.closest('.screen').classList].find(v=>day(v))
+    if(!day(id))return
+    const sides=[...card.querySelectorAll('.side')]
+    const pending=id.startsWith('pre')
+    const live=card.classList.contains('livecard')||!!mid.querySelector('.live')
+    card.style.removeProperty('background')
+    card.classList.add('fixture')
+    const art=(side,state)=>{
+      const i=Number(side.htmlFor.slice(4))
+      const url='url("./assets/matches/'+teams[i]+'/'+state+'.webp")'
+      side.style.setProperty(state==='preview'?'--texture':'--animal',url)
+      side.style.setProperty('--shade',i<2?'radial-gradient(circle at 40% 46%,#06070afd 15%,transparent 56%)':'linear-gradient(transparent,transparent)')
+    }
+    if(pending){
+      card.classList.add('pending')
+      sides.forEach(s=>art(s,'preview'))
+      const slot=rounds[day(id)-1].indexOf(id)
+      mid.innerHTML='<small>Preview ›</small><strong>'+['3:00 PM','3:30 PM','4:00 PM'][slot]+'</strong>'
+    }else if(live){
+      card.classList.add('battle')
+      sides.forEach(s=>art(s,'live'))
+      mid.lastElementChild.textContent='Set 1'
+    }else{
+      mid.querySelector('small:last-child')?.remove()
+      const [a,b]=mid.querySelector('strong').textContent.match(/\d+/g).map(Number)
+      finals.push(()=>{
+        // Optional YYYY-MM-DD next matchday from the tournament schedule.
+        const next=card.dataset.nextMatchday
+        const show=next ? panama.format(new Date())<next : day(id)>=current
+        card.classList.toggle('battle',show)
+        if(show) sides.forEach((s,i)=>art(s,(i===0)===(a>b)?'win':'loss'))
+      })
+    }
+  })
+  const refresh=()=>finals.forEach(fn=>fn())
+  refresh()
+  if(document.querySelector('[data-next-matchday]')){
+    setInterval(refresh,30000)
+    document.addEventListener('visibilitychange',refresh)
+  }
+})()
