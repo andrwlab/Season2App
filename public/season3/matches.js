@@ -8,7 +8,7 @@
   const panama = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Panama',year:'numeric',month:'2-digit',day:'2-digit'})
   const list = document.querySelector('.screen.matches .pad')
   const cards = [...list.querySelectorAll('.matchCard')]
-  const key = el => el.querySelector('.middle').htmlFor
+  const key = el => el.dataset.matchId || el.querySelector('.middle').htmlFor
   const day = id => rounds.findIndex(r => r.includes(id))+1
   const current = day(key(cards.find(el=>el.classList.contains('livecard')) || cards[0]))
   const nav = document.createElement('div')
@@ -32,12 +32,33 @@
     const id=mid.htmlFor || [...card.closest('.screen').classList].find(v=>day(v))
     if(!day(id))return
     const sides=[...card.querySelectorAll('.side')]
+    const teamIndices=new Map(sides.map(side=>[side,Number(side.htmlFor.slice(4))]))
+    // A fixture in a list has a single destination. Keep team links in match details.
+    if(card.closest('.screen.dashboard,.screen.matches')){
+      card.dataset.matchId=id
+      card.tabIndex=0
+      card.setAttribute('role','button')
+      card.style.cursor='pointer'
+      card.onclick=()=>document.getElementById(id).click()
+      card.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault()
+          card.click()
+        }
+      }
+      for(const part of [...sides,mid]){
+        part.removeAttribute('for')
+        part.removeAttribute('role')
+        part.removeAttribute('tabindex')
+        part.onkeydown=null
+      }
+    }
     const pending=id.startsWith('pre')
     const live=card.classList.contains('livecard')||!!mid.querySelector('.live')
     card.style.removeProperty('background')
     card.classList.add('fixture')
     const art=(side,state)=>{
-      const i=Number(side.htmlFor.slice(4))
+      const i=teamIndices.get(side)
       const url='url("./assets/matches/'+teams[i]+'/'+state+'.webp")'
       side.style.setProperty(state==='preview'?'--texture':'--animal',url)
       side.style.setProperty('--shade',i<2?'radial-gradient(circle at 40% 46%,#06070afd 15%,transparent 56%)':'linear-gradient(transparent,transparent)')
