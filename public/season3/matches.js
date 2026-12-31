@@ -99,9 +99,39 @@
     const group=document.createElement('div')
     group.className='leader-map theme'+team.htmlFor.slice(4)
     const badge=team.querySelector('.icon').cloneNode(true)
-    group.append(badge,...panel.querySelectorAll('.leader'))
+    const crest=document.createElement('div')
+    crest.className='leader-crest'
+    const logoClass=[...badge.classList].find(c=>c.startsWith('logo'))
+    const title=document.querySelector('.crest:has(.'+logoClass+') .star')
+    if(title) crest.append(title.cloneNode(true))
+    crest.append(badge)
+    group.append(crest)
+    const categories=new Map()
+    for(const label of panel.querySelectorAll('.leader')){
+      const metric=label.querySelector('small')
+      const value=label.querySelector('b')
+      const key=metric.textContent
+      let cell=categories.get(key)
+      if(!cell){
+        cell=document.createElement('section')
+        cell.className='leader'
+        categories.set(key,cell)
+        cell.append(value,metric)
+        group.append(cell)
+      }
+      label.className='leader-name'
+      label.replaceChildren(label.querySelector('span'))
+      cell.append(label)
+    }
     panel.append(group)
     panel.classList.add('leader-panel')
+  })
+  // Anchor the artwork to the visible area while the log grows independently.
+  document.querySelectorAll('.screen article > .banner').forEach(banner=>{
+    const layer=document.createElement('div')
+    layer.className='profile-art'
+    layer.setAttribute('aria-hidden','true')
+    banner.after(layer)
   })
   const refresh=()=>finals.forEach(fn=>fn())
   refresh()
