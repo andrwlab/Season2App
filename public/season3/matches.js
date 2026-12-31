@@ -2,7 +2,7 @@
   // Demo data. A live match marks the start of MD4 in the static preview.
   const rounds = [
     ['match04','match13','match25'],['match05','match14','match23'],
-    ['match02','match15','match34'],['match01','pre24','pre35'],['pre03','pre12','pre45']
+    ['match02','match15','match34'],['match01','match24','pre35'],['pre03','pre12','pre45']
   ]
   const teams = ['Red-Flame-Dragons','Blue-Raptors','Green-Vipers','Pink-Panthers','White-Hawks','Black-Mambas']
   const panama = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Panama',year:'numeric',month:'2-digit',day:'2-digit'})
@@ -64,7 +64,7 @@
       side.style.setProperty('--shade',i<2?'radial-gradient(circle at 40% 46%,#06070afd 15%,transparent 56%)':'linear-gradient(transparent,transparent)')
     }
     const secondary=!card.closest('.dashboard,.matches,.faceoff')
-    if(secondary){
+    if(secondary && !live){
       card.classList.add('secondary')
       mid.querySelector('small:last-child')?.remove()
     }else if(pending){
@@ -172,6 +172,8 @@
   }
   const refresh=()=>finals.forEach(fn=>fn())
   refresh()
+  const requested = new URLSearchParams(location.search).get("match")
+  if (requested && day(requested)) document.getElementById(requested)?.click()
   if(document.querySelector('[data-next-matchday]')){
     setInterval(refresh,30000)
     document.addEventListener('visibilitychange',refresh)

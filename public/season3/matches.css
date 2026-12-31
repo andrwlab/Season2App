@@ -29,13 +29,13 @@
 #app .faceoff .fixture:not(.battle) .side{gap:8px;padding-top:20px}
 #app .fixture[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){#app .fixture .live:before{animation:none}}
-#app .match01 .livewrap .hero{background:black}
-#app .match01 .hero .clubs .crest{display:none}
-#app .match01 .hero .art{inset:0 auto auto 0;width:44%;height:90%;background-size:115% auto;background-position:right center;transform:none;mask-image:linear-gradient(90deg,black 73%,transparent)}
-#app .match01 .hero .art0{background-image:url('./assets/matches/Red-Flame-Dragons/live.webp')}
-#app .match01 .hero .art1{left:auto;right:0;transform:scaleX(-1);background-image:url('./assets/matches/Blue-Raptors/live.webp')}
-#app .match01 .hero .clubs{margin-top:22px;text-shadow:0 1px 4px black}
-#app .match01 .hero .score{font-size:clamp(32px,9vw,43px)}
+#app .match24 .livewrap .hero{background:black}
+#app .match24 .hero .clubs .crest{display:none}
+#app .match24 .hero .art{inset:0 auto auto 0;width:44%;height:90%;background-size:115% auto;background-position:right center;transform:none;mask-image:linear-gradient(90deg,black 73%,transparent)}
+#app .match24 .hero .art0{background-image:url('./assets/matches/Green-Vipers/live.webp')}
+#app .match24 .hero .art1{left:auto;right:0;transform:scaleX(-1);background-image:url('./assets/matches/White-Hawks/live.webp')}
+#app .match24 .hero .clubs{margin-top:22px;text-shadow:0 1px 4px black}
+#app .match24 .hero .score{font-size:clamp(32px,9vw,43px)}
 #app .fixture .side{position:static}
 
 #app .matchView .faceoff .matchCard.pending{border-radius:0}
@@ -81,3 +81,33 @@
 #app .theme0 .profile-art:after{opacity:.34;top:0;mask-image:radial-gradient(ellipse 95% 95% at 0 0,#000 24%,transparent 100%),linear-gradient(transparent,#000 17%);mask-composite:intersect}
 #app .theme5 .profile-art:before,#app .leader-map.theme5:before{filter:saturate(.72) brightness(.79) contrast(1.2)}
 #app .theme5 .profile-art:before{opacity:.44}
+
+/* A finished match from the current round keeps its own artwork. */
+#app .matchCard.fixture.latest.battle {border-radius:15px;margin:10px 0;min-height:clamp(130px,36vw,210px);background:#000}
+#app .matchCard.fixture.latest.battle .side:before {
+  background-size:100% 100%,auto 100%;
+  background-position:center,right center;
+  mask-image:linear-gradient(90deg,black 72%,transparent 99%);
+}
+#app .matchCard.latest.battle .side {font-size:clamp(10px,2.75vw,15px);padding:0 0 12px}
+#app .matchCard.latest.battle .middle small {letter-spacing:.12em;color:#e2e2e7}
+#app .matchCard.latest.battle .middle strong {font-size:clamp(21px,7vw,40px)}
+#app .match01 .faceoff .latest.battle {margin:0;border-radius:0;min-height:clamp(170px,45vw,340px)}
+#app .match01 .faceoff .latest.battle .middle strong {font-size:clamp(29px,7.5vw,62px)}
+#app .match01 .faceoff .latest.battle .side {font-size:clamp(11px,3vw,20px);padding-bottom:6%}
+#app .match01 .faceoff .latest.battle .side:before {background-size:100% 100%,max(100%,min(59vw,536px)) auto;background-position:center,right 14%}
+#app .match01 .outcome {margin:18px 0}
+#app .match01 .outcome h2 {margin:0;font-size:clamp(20px,4vw,28px);line-height:1.3}
+#app .match01 .outcome p,#app .live-context {color:#c8c8cf;font:400 clamp(14px,1.8vw,16px)/1.52 Manrope;margin:8px 0}
+#app .match01 .outcome label {font:600 14px Jakarta;color:var(--lime);display:inline-block;padding:4px 0}
+#app .match01 .winner {margin-top:8px}
+#app .livewrap .logo2 {background-image:url(./assets/d17944a81e07.webp)}
+#app .livewrap .logo4 {background-image:url(./assets/white-hawks-s3-b.png)}
+#app .livewrap .bars i:first-child b {background:#92db53}
+#app .livewrap .bars i+i b {background:#83caff}
+#app .live-context {padding:6px 0}
+#app .livewrap .log label[data-jump] {width:39%}
+#app .clubpage .livecard {border-radius:15px;min-height:clamp(142px,35vw,220px)}
+#app .clubpage .livecard .side {font-size:clamp(11px,3vw,15px)}
+#app .match01 .outcome .post-record {font:600 clamp(11px,3.25vw,14px)/1.5 Jakarta;color:white}
+#app .match01 .outcome p {padding:0}

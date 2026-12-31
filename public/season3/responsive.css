@@ -30,7 +30,7 @@ body {background:#040406}
 #app .matchCard.fixture.pending .middle {background:transparent}
 #app .matchCard.fixture.battle .side:before {background-repeat:no-repeat}
 #app .matchView .livewrap .hero {margin-inline:-14px}
-#app .match01 .hero .clubs label {width:36%;line-height:1.3}
+#app .match24 .hero .clubs label {width:36%;line-height:1.3}
 #app .leader-panel>summary {width:44px}
 #app .profile-art:before {background-repeat:no-repeat}
 #app .clubpage > aside {display:none}
@@ -54,7 +54,7 @@ body {background:#040406}
   #app .prize, #app summary {gap:6px;padding-inline:7px}
   #app .grid small {font-size:11px}
   #app .leader-panel > summary {padding:0}
-  #app .match01 .hero .clubs label {font-size:12px}
+  #app .match24 .hero .clubs label {font-size:12px}
   #app .leagueRow .mini {line-height:1.2}
   #app .profile-scroll .result {font-size:12px}
   #app .tablehead {font-size:10px}
@@ -124,11 +124,11 @@ body {background:#040406}
   #app .filters label, #app .md-select button {min-height:44px;font-size:15px}
   #app .bottom label {font-size:12px}
   #app .allteams .icon {width:clamp(50px,8vw,72px);height:clamp(50px,8vw,72px)}
-  #app .match01 .hero .score {font-size:clamp(46px,8vw,72px)}
-  #app .match01 .hero .clubs label {font-size:clamp(16px,2.4vw,21px)}
-  #app .match01 .hero .art {background-size:cover;background-position:right 34%}
-  #app .match01 .hero {padding-block:clamp(19px,4vw,40px)}
-  #app .match01 .hero .clubs {margin-top:clamp(25px,6vw,64px)}
+  #app .match24 .hero .score {font-size:clamp(46px,8vw,72px)}
+  #app .match24 .hero .clubs label {font-size:clamp(16px,2.4vw,21px)}
+  #app .match24 .hero .art {background-size:cover;background-position:right 34%}
+  #app .match24 .hero {padding-block:clamp(19px,4vw,40px)}
+  #app .match24 .hero .clubs {margin-top:clamp(25px,6vw,64px)}
 }
 
 /* One bar on shallow phones and landscape tablets. Let the native safe
@@ -192,9 +192,9 @@ body {background:#040406}
   #app .matchView .faceoff .fixture .middle {padding-bottom:0}
   #app .matchView .faceoff, #app .dashboard .faceoff, #app .matches .battle {margin:0;border-radius:18px}
   #app .livewrap .hero {margin:0!important;border-radius:18px;overflow:hidden}
-  #app .match01 .hero .clubs label {padding:6px}
-  #app .match01 .hero .note {font-size:14px}
-  #app .match01 .hero .kicker {font-size:12px}
+  #app .match24 .hero .clubs label {padding:6px}
+  #app .match24 .hero .note {font-size:14px}
+  #app .match24 .hero .kicker {font-size:12px}
   #app .livewrap article > nav, #app .duel>nav {margin-top:var(--space)}
   #app .matchView .brief {font-size:16px}
   #app .matchView .brief small {font-size:13px}
@@ -398,10 +398,10 @@ body {background:#040406}
     #app .profile-scroll .banner h1 {font-size:30px}
     #app .profile-scroll .num {font-size:55px}
   }
-  #app .match01 .hero .status {margin-top:8px}
-  #app .match01 .hero .score {font-size:clamp(40px,14svh,58px)}
-  #app .match01 .hero .art {background-size:auto 100%;background-position:right center}
-  #app .match01 .hero .note {margin-top:3px;font-size:12px}
+  #app .match24 .hero .status {margin-top:8px}
+  #app .match24 .hero .score {font-size:clamp(40px,14svh,58px)}
+  #app .match24 .hero .art {background-size:auto 100%;background-position:right center}
+  #app .match24 .hero .note {margin-top:3px;font-size:12px}
   #app .matchView .faceoff .fixture.pending {min-height:165px}
   #app .matchView .faceoff .fixture.pending .icon {width:66px;height:66px}
   #app .matchView .faceoff .fixture:not(.battle,.pending) {min-height:142px}
@@ -413,15 +413,38 @@ body {background:#040406}
   #app .dashboard .cardlist .fixture {min-height:88px}
   #app .dashboard .cardlist .fixture .side {font-size:13px}
   #app .dashboard .cardlist .fixture .middle strong {font-size:24px}
-  #app .match01 .hero .clubs label {font-size:16px}
-  #app .match01 .hero .art {width:40%}
-  #app .match01 .hero .art0 {left:0}
-  #app .match01 .hero .art1 {right:0}
-  #app .match01 .livewrap .hero {padding-block:8px}
-  #app .match01 .hero .kicker {font-size:10px}
-  #app .match01 .hero .clubs {margin-top:6px}
-  #app .match01 .hero .clubs label {padding:3px 0}
+  #app .match24 .hero .clubs label {font-size:16px}
+  #app .match24 .hero .art {width:40%}
+  #app .match24 .hero .art0 {left:0}
+  #app .match24 .hero .art1 {right:0}
+  #app .match24 .livewrap .hero {padding-block:8px}
+  #app .match24 .hero .kicker {font-size:10px}
+  #app .match24 .hero .clubs {margin-top:6px}
+  #app .match24 .hero .clubs label {padding:3px 0}
   #app .clubpage .profile-scroll .banner:before {max-width:calc(2 * clamp(150px,47svh,210px) + 60px)}
   #app .clubpage .profile-scroll .banner {background:linear-gradient(#030304 74%,transparent)}
   #legacy main>.jump {padding-block:10px}
+}
+
+@container app-window (min-width:700px) {
+  #app :is(.matches,.dashboard) .pad > .fixture.latest.battle {
+    grid-column:auto;margin:0;min-height:140px;border-radius:15px;
+  }
+  #app :is(.matches,.dashboard) .pad > .latest.battle .middle strong {font-size:clamp(21px,2.45cqw,28px)}
+  #app :is(.matches,.dashboard) .pad > .latest.battle .side {font-size:clamp(11px,1.25cqw,14px);padding-bottom:12px}
+  #app :is(.matches,.dashboard) .pad > .latest.battle .side:before {background-size:100% 100%,140% auto;background-position:center,right 18%}
+  #app .match01 .duel .comparison-stats {grid-row:1/span 4}
+  #app .match01 .duel .outcome {margin-bottom:0}
+  #app .match01 .duel .winner {margin-top:14px}
+  #app .clubpage .livecard .middle strong {font-size:clamp(26px,4cqw,42px)}
+  #app .clubpage .livecard .side {font-size:14px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #app :is(.matches,.dashboard) .pad > .fixture.latest.battle {min-height:clamp(82px,calc((100svh - 166px) / 2),135px)}
+  #app :is(.matches,.dashboard) .pad > .latest.battle .side {padding-bottom:8px}
+  #app :is(.matches,.dashboard) .pad > .latest.battle .side:before {background-size:100% 100%,max(100%,min(21vw,192px)) auto;background-position:center,right 8%}
+  #app .match01 .faceoff .latest.battle {min-height:clamp(150px,48svh,210px)}
+  #app .match01 .faceoff .latest.battle .side:before {background-size:100% 100%,100% auto;background-position:center,right 15%}
+  #app .match01 .faceoff .latest.battle .side {font-size:15px;padding-bottom:10px}
+  #app .match01 .faceoff .latest.battle .middle strong {font-size:40px}
 }
