@@ -1,0 +1,427 @@
+/* Layout belongs to the available window, not to a device model. */
+:root {
+  --edge: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --usable: calc(100% - 2 * var(--edge));
+  --gutter: clamp(14px, 3.25vw, 36px);
+  --space: clamp(12px, 1.7vw, 22px);
+  --panel-gap: clamp(18px, 3vw, 40px);
+  --wide: 1200px;
+}
+body {background:#040406}
+#app > main, #legacy > main {
+  width: var(--usable);
+  max-width: var(--wide);
+  margin: auto;
+  border: none;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+#app > main {container:app-window / inline-size;height:100vh;height:100dvh}
+#app > main > header, #app .bottom {flex-shrink:0}
+#app .stage {min-width:0}
+#app .screen {overflow-x:hidden}
+#app .screen, #app .profile-scroll {scroll-padding-block:12px}
+#app .teamstamp > a {display:none}
+#app #find {font-size:16px}
+#app #find::placeholder {font-size:13px}
+#app .who {min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#app .matchCard.fixture .side {min-width:0;white-space:normal;overflow-wrap:anywhere}
+#app .matchCard.fixture .middle {min-width:0}
+#app .matchCard.fixture.pending .middle {background:transparent}
+#app .matchCard.fixture.battle .side:before {background-repeat:no-repeat}
+#app .matchView .livewrap .hero {margin-inline:-14px}
+#app .match01 .hero .clubs label {width:36%;line-height:1.3}
+#app .leader-panel>summary {width:44px}
+#app .profile-art:before {background-repeat:no-repeat}
+#app .clubpage > aside {display:none}
+#app .livewrap .team-box .grid > label {min-width:0;overflow-wrap:anywhere}
+#legacy > main {max-width:940px;padding-bottom:max(30px,env(safe-area-inset-bottom))}
+#legacy main > header {top:env(safe-area-inset-top,0px);min-height:52px;padding-block:7px}
+#legacy main > .jump {top:calc(52px + env(safe-area-inset-top,0px));gap:5px}
+#legacy .home, #legacy .profile {scroll-margin-top:110px}
+#legacy .hero {background-repeat:no-repeat}
+#opening {background:#0c0c0d}
+#opening video {width:var(--usable);max-width:780px;height:100vh;height:100dvh;max-height:1600px;object-fit:contain}
+@media (orientation:landscape) {#opening video {max-width:1640px;max-height:1060px}}
+
+/* Keep small portrait layouts available even in tablet multitasking. */
+@media (max-width:365px) {
+  #app .matches .battle, #app .matchView .livewrap .hero {margin-inline:-9px}
+  #app .intro {padding-inline:10px}
+  #app .filters {flex-wrap:wrap}
+  #app .filters label {padding-inline:8px}
+  #app .banner h1 {font-size:26px}
+  #app .prize, #app summary {gap:6px;padding-inline:7px}
+  #app .grid small {font-size:11px}
+  #app .leader-panel > summary {padding:0}
+  #app .match01 .hero .clubs label {font-size:12px}
+  #app .leagueRow .mini {line-height:1.2}
+  #app .profile-scroll .result {font-size:12px}
+  #app .tablehead {font-size:10px}
+  #app .columns label {font-size:10px}
+  #app .brief {padding:11px}
+}
+@media (min-width:480px) {
+  #app .pad {padding-inline:var(--gutter)}
+  #app .intro, #app > main > header, #app .returnbar {padding-inline:var(--gutter)}
+  #app .matchView .returnbar {padding-inline:0}
+  #app .matchView .livewrap .hero {margin-inline:calc(-1 * var(--gutter))}
+  #app .faceoff, #app .matches .battle {margin-inline:calc(-1 * var(--gutter))}
+  #app .dashboard .pad>.matchCard.pending .icon,
+  #app .fixture.pending .side .icon {width:clamp(50px,10vw,78px);height:clamp(50px,10vw,78px)}
+  #app .dashboard .pad>.matchCard.pending .middle strong {font-size:clamp(21px,4.1vw,30px)}
+  #app .dashboard .pad>.matchCard.pending .side {font-size:clamp(12px,2.2vw,15px)}
+  #app .matchCard.fixture.pending {min-height:clamp(130px,22vw,185px)}
+  #app .battle .middle strong {font-size:clamp(38px,7.5vw,60px)}
+  #app .battle .side {font-size:clamp(15px,2.5vw,20px)}
+  #app .matchCard.fixture.battle {min-height:clamp(190px,39vw,318px)}
+  #app .matchCard.fixture.battle .side:before {
+    background-size:100% 100%,cover;
+    background-position:center,right 36%;
+  }
+  #app .profile-scroll>.banner {
+    height:clamp(228px,42vw,324px);
+    padding-inline:var(--gutter);
+  }
+  #app .profile-scroll>.banner:before {
+    background:linear-gradient(#030304,transparent 15%,transparent 72%,#030304a6),
+      linear-gradient(90deg,#030304 1%,#030304ce 29%,transparent 68%),
+      var(--hero) right center / auto 100% no-repeat;
+  }
+  #app .profile-scroll .content {padding-inline:var(--gutter)}
+  #app .profile-scroll nav {margin-inline:var(--gutter)}
+  #app .personRail nav label {flex:1 0 0}
+  #app .profile-scroll .num {right:var(--gutter);font-size:clamp(74px,12vw,100px)}
+  #app .profile-scroll h1 {font-size:clamp(34px,5.8vw,50px)}
+  #app .profile-scroll .club, #app .profile-scroll .badge {font-size:15px}
+  #app .profile-scroll .crest .icon {width:52px;height:52px}
+  #app .profile-scroll .grid b {font-size:clamp(26px,4vw,36px)}
+  #app .profile-scroll details .grid b {font-size:22px}
+  #app .profile-scroll .grid em {font-size:15px}
+  #app .profile-scroll .prize, #app .profile-scroll summary, #app .profile-scroll .result,
+  #app .profile-scroll .leader, #app .profile-scroll .upcoming .mini {font-size:15px;min-height:54px}
+  #app .profile-scroll .prize {gap:12px}
+  #app .profile-scroll details {margin-block:10px}
+  #app .profile-scroll .more {min-height:44px}
+  #app .leader-map {grid-template-rows:repeat(3,minmax(85px,auto))}
+  #app .leader-map .leader b {font-size:26px}
+  #app .leader-map .leader small {font-size:12px}
+  #app .leader-map .leader-name {font-size:16px}
+  #app .leader-map .leader-crest, #app .leader-map .leader-crest .icon {width:72px;height:72px}
+  #app .leader-map .leader-crest .star {top:-6px;width:15px;left:calc(50% - 7.5px)}
+  #app .leagueRow {font-size:16px;min-height:64px}
+  #app .leagueRow .mini {gap:14px}
+  #app .leagueRow .mini .icon {width:40px;height:40px}
+  #app .leagueRow b, #app .line b {font-size:16px}
+  #app .leagueRow.tablehead, #app .columns {min-height:46px;font-size:13px}
+  #app .leader-panel>summary {top:-64px;height:64px;right:0}
+  #app .line {font-size:15px;min-height:56px}
+  #app .line>span:first-child {font-size:14px}
+  #app .directory aside {padding-inline:var(--gutter)}
+  #app .directory aside .icon {width:44px;height:44px}
+  #app .directory aside label {height:65px}
+  #app #find {width:clamp(150px,26vw,265px)}
+  #app .filters label, #app .md-select button {min-height:44px;font-size:15px}
+  #app .bottom label {font-size:12px}
+  #app .allteams .icon {width:clamp(50px,8vw,72px);height:clamp(50px,8vw,72px)}
+  #app .match01 .hero .score {font-size:clamp(46px,8vw,72px)}
+  #app .match01 .hero .clubs label {font-size:clamp(16px,2.4vw,21px)}
+  #app .match01 .hero .art {background-size:cover;background-position:right 34%}
+  #app .match01 .hero {padding-block:clamp(19px,4vw,40px)}
+  #app .match01 .hero .clubs {margin-top:clamp(25px,6vw,64px)}
+}
+
+/* One bar on shallow phones and landscape tablets. Let the native safe
+   area set the usable width on both sides, even when the device rotates. */
+@media (min-width:900px), (min-width:560px) and (orientation:landscape) {
+  #app > main {
+    display:grid;
+    grid-template-columns:1fr;
+    grid-template-rows:auto minmax(0,1fr);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  #app > main > header {grid-area:1/1;min-height:68px;padding-block:6px}
+  #app > main > header span {display:none}
+  #app > main > header a {margin-left:auto;font-size:14px;display:grid;place-items:center;min-height:44px}
+  #app .bottom {
+    grid-area:1/1;
+    align-self:center;
+    justify-self:center;
+    width:min(65%,720px);
+    position:relative;
+    background:none;
+    border:0;
+    padding:0;
+  }
+  #app .bottom label {flex-direction:row;font-size:14px;gap:8px;min-height:48px}
+  #app .bottom svg {width:21px;height:21px}
+  #app .stage {grid-area:2/1}
+  #app #back {width:38px;height:38px}
+}
+@media (min-width:1080px) {
+  #app > main > header span {display:block}
+  #app > main > header a {margin-left:7px}
+  #app .bottom {width:60%}
+}
+@media (min-width:560px) and (max-width:899px) and (orientation:landscape) {
+  #app .bottom {width:calc(100% - 196px)}
+  #app .bottom label {flex-direction:column;font-size:11px;gap:3px}
+  #app .bottom svg {width:18px;height:18px}
+  #app > main > header {padding:3px 8px;gap:3px;min-height:54px}
+  #app > main > header a {font-size:12px}
+}
+@media (min-width:640px) {
+  #app .intro {padding-block:clamp(15px,2.5vh,28px) 16px}
+  #app .intro h1 {font-size:clamp(30px,3.5vw,40px)}
+  #app h2, #legacy h2 {font-size:clamp(21px,2.3vw,26px)}
+  #app small, #app .caption, #app .filters small, #app .allLink,
+  #app .dashboard h2 :is(a,label), #app .more {font-size:14px}
+  #app .pad nav label, #app .profile-scroll nav label {font-size:16px;height:44px}
+  #app .returnbar {min-height:48px;font-size:15px}
+  #app .fixture small:first-child {font-size:12px}
+  #app .fixture .side {font-size:15px}
+  #app .fixture .side .icon {height:54px;width:54px}
+  #app .fixture .middle strong {font-size:32px}
+  #app .fixture.pending .middle strong {font-size:clamp(26px,4vw,36px)}
+  #app .matchView .faceoff .fixture.pending {min-height:clamp(190px,27vw,300px)}
+  #app .matchView .faceoff .fixture.pending .icon {width:clamp(80px,11vw,112px);height:clamp(80px,11vw,112px)}
+  #app .matchView .faceoff .fixture .side {font-size:clamp(15px,2vw,20px)}
+  #app .matchView .faceoff .fixture:not(.battle,.pending) {background:#121217;min-height:180px}
+  #app .matchView .faceoff .fixture:not(.battle,.pending) .icon {width:76px;height:76px}
+  #app .matchView .faceoff .fixture:not(.battle) .middle strong {font-size:clamp(32px,5vw,48px)}
+  #app .matchView .faceoff .fixture .middle {padding-bottom:0}
+  #app .matchView .faceoff, #app .dashboard .faceoff, #app .matches .battle {margin:0;border-radius:18px}
+  #app .livewrap .hero {margin:0!important;border-radius:18px;overflow:hidden}
+  #app .match01 .hero .clubs label {padding:6px}
+  #app .match01 .hero .note {font-size:14px}
+  #app .match01 .hero .kicker {font-size:12px}
+  #app .livewrap article > nav, #app .duel>nav {margin-top:var(--space)}
+  #app .matchView .brief {font-size:16px}
+  #app .matchView .brief small {font-size:13px}
+  #app .matchView .choose label, #app .metric > div {font-size:15px}
+  #app .matchView .metric b {font-size:21px}
+  #app .matchView .metric {margin-block:18px}
+  #app .matchView .winner {padding:22px}
+  #app .livewrap .grid small {font-size:12px}
+  #app .livewrap .grid {font-size:15px}
+  #app .livewrap .log label {font-size:14px}
+  #app .livewrap .overview .pair label {font-size:14px}
+  #app .dashboard .quick small {font-size:13px}
+  #app .dashboard .quick a {padding:18px}
+  #app .screen:is(.directory,.standings,.teamstats) {max-width:1060px;margin-inline:auto}
+  #app .profile-art:before, #app .leader-map:before {
+    inset:0 0 auto auto;
+    width:min(100%,520px);
+    height:100%;
+    background-position:right center;
+    background-size:cover;
+    mask-image:linear-gradient(to right,transparent,#000 50%);
+  }
+  #app .profile-art:before {height:100vh;height:100lvh;background-size:100% auto;background-position:right top;
+    mask-image:linear-gradient(to right,transparent,black 50%),linear-gradient(black 0%,black min(76%,810px),transparent min(100%,1040px));mask-composite:intersect}
+  #app .theme0 .profile-art:after,#app .leader-map.theme0:after {width:min(55%,570px)}
+  #app .profile-scroll .banner:before {max-width:770px;left:auto;width:100%}
+  #app .profile-scroll>.banner {background:linear-gradient(#030304 70%,transparent)}
+  #app .profile-scroll .banner:not(.teamBanner) h1 {max-width:65%}
+  #legacy .hero {background-size:100% 100%,auto 100%;min-height:230px;padding:30px}
+  #legacy .hero h1, #legacy .hero h1.team {font-size:38px}
+  #legacy section {padding-inline:var(--gutter)}
+  #legacy main>.jump {padding-inline:var(--gutter);font-size:15px}
+  #legacy main>header {padding-inline:var(--gutter)}
+  #legacy .row, #legacy summary {padding-block:16px;font-size:16px}
+  #legacy .metrics {font-size:28px}
+  #legacy .rail .page {flex:1 0 50%}
+  #legacy .rail .page a {display:none}
+}
+
+/* Portrait tablets: one feature, then a pair of fixtures. */
+@container app-window (min-width:700px) {
+  #app .dashboard > .pad, #app .matches > .pad {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:var(--space);
+    align-content:start;
+    padding-bottom:18px;
+  }
+  #app .dashboard > .pad > *, #app .matches > .pad > * {grid-column:1/-1;min-width:0;margin:0}
+  #app .dashboard > .pad > h2 {margin:12px 0 0}
+  #app .dashboard > .pad > h2:first-child {margin-top:20px}
+  #app .dashboard > .pad > .pending, #app .matches > .pad:has(.livecard:not([hidden])) > .pending {grid-column:auto}
+  #app .dashboard .pad>.matchCard.pending, #app .matches .matchCard.pending {min-height:140px;margin:0}
+  #app :is(.dashboard,.matches) .pad>.matchCard.pending .side {font-size:13px;padding:18px 0 12px}
+  #app :is(.dashboard,.matches) .pad>.matchCard.pending .icon {width:56px;height:56px}
+  #app :is(.dashboard,.matches) .pad>.matchCard.pending .middle strong {font-size:23px}
+  #app .dashboard .cardlist {display:grid;gap:12px}
+  #app .dashboard .cardlist .fixture {margin:0;min-height:104px}
+  #app .matches .pad .fixture {margin:0}
+  #app .matches .pad .fixture:not(.battle,.pending) {min-height:130px}
+  #app .matches .md-select {margin:0}
+  #app .matchView .preview-layout, #app .duel .recap,
+  #app .clubpage .panel0 .content, #app .livewrap article.live .overview,
+  #app .livewrap article.live .box {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:var(--panel-gap);
+    align-items:start;
+  }
+  #app .livewrap #livea:checked~.box, #app .livewrap #liveb:checked~.overview {display:none}
+  #app .livewrap .box>p, #app .preview-layout>:is(.faceoff,.returnbar,h2), #app .panel0 .content>footer {grid-column:1/-1}
+  #app .preview-layout .recent h3 {margin:0 0 12px}
+  #app .preview-layout .recent .side, #app .clubpage .panel0 .secondary .side {font-size:12px}
+  #app .preview-layout .recent .middle strong, #app .clubpage .panel0 .secondary .middle strong {font-size:24px}
+  #app .livewrap .team-box .grid small {font-size:10px}
+  #app .livewrap .team-box .grid {font-size:14px}
+  #app .duel .comparison-stats {grid-column:2;grid-row:1/span 3}
+  #app .duel .recap > :not(.comparison-stats) {grid-column:1}
+  #app .duel .recap > h2 {margin-top:10px}
+  #app .duel .winner {margin-top:21px}
+  #app .dashboard .quick {gap:var(--space)}
+  #app .leader-map {grid-template-rows:repeat(3,minmax(90px,auto));padding-inline:6%}
+  #app .leader-map .leader {gap:5px}
+  #app .leader-map .leader:first-of-type b {font-size:32px}
+  #app .leader-map .leader-crest .icon {width:76px;height:76px}
+}
+
+/* Wide screens: keep the live artwork at its original aspect ratio.
+   Three compact results share a row only when team names fit. */
+@media (min-width:960px), (max-height:520px) {
+ @container app-window (min-width:700px) {
+  #app .dashboard > .pad, #app .matches > .pad:has(.livecard:not([hidden])) {
+    grid-template-columns:minmax(0,1.56fr) minmax(306px,1fr);
+    grid-template-rows:auto repeat(2,minmax(0,auto));
+  }
+  #app .dashboard > .pad>.faceoff, #app .matches .pad>.battle.livecard {grid-column:1;grid-row:2/4}
+  #app .dashboard .faceoff .battle, #app .matches .pad>.battle.livecard {height:100%;min-height:0}
+  #app :is(.matches,.dashboard) .pad>.matchCard.pending {min-height:clamp(126px,13vw,162px)}
+  #app :is(.matches,.dashboard) .pad>.matchCard.pending .side {font-size:clamp(11px,1.23vw,15px)}
+  #app :is(.matches,.dashboard) .pad>.matchCard.pending .middle strong {font-size:clamp(19px,2.1vw,26px)}
+  #app :is(.matches,.dashboard) .pad>.matchCard.pending .icon {width:clamp(50px,5.5vw,66px);height:clamp(50px,5.5vw,66px)}
+  #app :is(.matches,.dashboard) .battle .middle strong {font-size:clamp(30px,4.5cqw,54px)}
+  #app :is(.matches,.dashboard) .battle .side {font-size:clamp(13px,1.8cqw,20px);padding-bottom:22px}
+  #app :is(.matches,.dashboard) .matchCard.fixture.battle .side:before {background-size:100% 100%,156% auto;background-position:center,right 35%}
+ }
+}
+@container app-window (min-width:960px) {
+  #app .dashboard .cardlist {grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space)}
+  #app .dashboard .cardlist .fixture .side {font-size:clamp(11px,1.05vw,13px)}
+  #app .dashboard .cardlist .fixture .middle strong {font-size:clamp(20px,2vw,25px)}
+  #app .dashboard .cardlist .fixture .icon {width:44px;height:44px}
+  #app .dashboard .pad>h2:nth-of-type(3), #app .dashboard .quick {grid-column:1}
+  #app .dashboard .pad>h2:nth-of-type(4) {grid-row:6;grid-column:2}
+  #app .dashboard .allteams {grid-row:7;grid-column:2;align-items:center;padding:0;gap:5px}
+  #app .dashboard .allteams .icon {width:clamp(38px,4.7vw,58px);height:60px}
+  #app .matches .pad:not(:has(.livecard:not([hidden]))) .matchCard {width:100%;max-width:920px;justify-self:center}
+  #app .matches .pad:not(:has(.livecard:not([hidden]))) .pending {min-height:clamp(146px,19vh,210px)}
+  #app .matches .pad:not(:has(.livecard:not([hidden]))) .pending .side {font-size:17px}
+  #app .matches .pad:not(:has(.livecard:not([hidden]))) .pending .icon {width:74px;height:74px}
+  #app .matches .pad:not(:has(.livecard:not([hidden]))) .pending .middle strong {font-size:34px}
+}
+@media (min-width:940px), (max-height:520px) {
+ @container app-window (min-width:700px) {
+  #app .screen:not(.clubpage) > .profile-scroll {
+    display:grid;
+    grid-template-columns:minmax(0, .94fr) minmax(0,1.06fr);
+    grid-template-rows:auto auto 1fr;
+    align-items:start;
+    align-content:start;
+  }
+  #app .profile-scroll>.returnbar {grid-column:1/-1}
+  #app .screen:not(.clubpage) .profile-scroll>.banner {
+    grid-area:2/1;height:clamp(195px,24vw,298px);border-radius:18px;
+    margin-left:var(--gutter);padding-inline:18px;overflow:hidden
+  }
+  #app .screen:not(.clubpage) .profile-scroll>.banner h1 {font-size:clamp(28px,3.4vw,40px);max-width:85%}
+  #app .screen:not(.clubpage) .profile-scroll .num {font-size:clamp(54px,6vw,78px);right:16px}
+  #app .screen:not(.clubpage) .profile-scroll>.pane {grid-area:2/2/4/3;min-width:0;padding-bottom:16px}
+  #app .profile-scroll>.content {grid-area:3/1;padding-right:0}
+  #app .profile-scroll .prize {font-size:14px;gap:8px}
+  #app .profile-scroll .prize span {margin-right:0}
+  #app .profile-scroll .prize>.mini {margin-left:auto}
+  #app .profile-scroll>.pane .grid b {font-size:clamp(24px,2.75vw,34px)}
+  #app .profile-scroll>.pane details .grid b {font-size:21px}
+  #app .profile-scroll>.pane .grid small {font-size:13px}
+  #app .profile-scroll .personRail label {font-size:14px}
+ }
+}
+
+/* High-density banners. The wide files are encoded from the original
+   1774 x 887 artwork, not the smaller 1200 x 600 delivery images. */
+@media (min-width:500px) and (min-resolution:1.6dppx), (min-width:500px) and (-webkit-min-device-pixel-ratio:1.6) {
+  #app .theme0 .banner {--hero:url('./assets/wide/Red-Flame-Dragons.webp')}
+  #app .theme1 .banner {--hero:url('./assets/wide/Blue-Raptors.webp')}
+  #app .theme2 .banner {--hero:url('./assets/wide/Green-Vipers.webp')}
+  #app .theme3 .banner {--hero:url('./assets/wide/Pink-Panthers.webp')}
+  #app .theme4 .banner {--hero:url('./assets/wide/White-Hawks.webp')}
+  #app .theme5 .banner {--hero:url('./assets/wide/Black-Mambas.webp')}
+}
+
+/* Short landscape windows: keep filters and the first rows in reach. */
+@media (max-height:520px) and (orientation:landscape) {
+  #app .intro {padding-block:6px;min-height:44px}
+  #app .intro h1 {font-size:23px}
+  #app .directory .intro {padding-top:5px}
+  #app .directory aside {padding-bottom:4px}
+  #app .directory aside label {height:44px}
+  #app .directory aside .icon {width:34px;height:34px}
+  #app .directory .pad nav label, #app .profile-scroll nav label {height:35px;font-size:14px}
+  #app .directory .filters {margin:4px 0}
+  #app .directory .filters label {padding-block:7px;min-height:36px}
+  #app .line, #app .leagueRow {min-height:46px}
+  #app .leagueRow.tablehead, #app .columns {min-height:38px}
+  #app .columns label, #app .tablehead label {padding-block:10px}
+  #app .leader-panel>summary {top:-46px;height:46px}
+  #app .matchView .returnbar, #app .profile-scroll .returnbar {min-height:39px}
+  #app .clubpage .profile-scroll>.banner {height:clamp(150px,47svh,210px)}
+  #app .clubpage .teamstamp .icon {width:34px;height:34px}
+  #app .clubpage .profile-scroll h1 {font-size:30px;margin-top:5px}
+  #app .clubpage .profile-scroll .badge {font-size:13px}
+  #app .dashboard .pad>h2:first-child {margin-block:8px 0}
+  #app .dashboard .pad, #app .matches .pad {row-gap:9px}
+  #app .dashboard .pad>.matchCard.pending, #app .matches .pad>.matchCard.pending {
+    min-height:clamp(82px,calc((100svh - 166px) / 2),135px);
+  }
+  #app :is(.matches,.dashboard) .pad>.matchCard.pending .side {padding:12px 0 9px;gap:5px}
+  #app :is(.matches,.dashboard) .pad>.matchCard.pending .icon {width:clamp(40px,13svh,54px);height:clamp(40px,13svh,54px)}
+  #app .matches .md-select button {padding:6px 0;min-height:34px;font-size:14px}
+  #app .matches .md-select {margin-bottom:0}
+  #app .matches .pad>.matchCard:not(.battle,.pending) {min-height:90px}
+  #app .profile-scroll>.banner {height:clamp(170px,50svh,230px)}
+  #app .matchView .faceoff .fixture:not(.battle) .middle strong {font-size:32px}
+  #app .matchView .faceoff .fixture .side {font-size:15px}
+  #app .matches .pad:not(:has(.livecard:not([hidden]))) .pending {min-height:110px}
+  @container app-window (max-width:699.98px) {
+    #app .matchCard.fixture.battle {min-height:clamp(132px,calc(100svh - 180px),220px)}
+    #app .matchCard.fixture.battle .side:before {background-position:center,right 28%}
+    #app .matchCard.fixture.battle .middle strong {font-size:36px}
+    #app .matchCard.fixture.battle .side {font-size:14px;padding-bottom:8px}
+    #app .dashboard .pad>h2:first-child {margin-bottom:8px}
+    #app .profile-scroll .banner h1 {font-size:30px}
+    #app .profile-scroll .num {font-size:55px}
+  }
+  #app .match01 .hero .status {margin-top:8px}
+  #app .match01 .hero .score {font-size:clamp(40px,14svh,58px)}
+  #app .match01 .hero .art {background-size:auto 100%;background-position:right center}
+  #app .match01 .hero .note {margin-top:3px;font-size:12px}
+  #app .matchView .faceoff .fixture.pending {min-height:165px}
+  #app .matchView .faceoff .fixture.pending .icon {width:66px;height:66px}
+  #app .matchView .faceoff .fixture:not(.battle,.pending) {min-height:142px}
+  #app .dashboard .allteams {gap:0}
+  #app .dashboard .quick a {padding:10px;font-size:16px}
+  #app .dashboard .quick small {font-size:11px}
+  #app .dashboard .pad>h2 {font-size:19px}
+  #app .matches .pad:has(.livecard:not([hidden])) .pending .side {padding-block:8px}
+  #app .dashboard .cardlist .fixture {min-height:88px}
+  #app .dashboard .cardlist .fixture .side {font-size:13px}
+  #app .dashboard .cardlist .fixture .middle strong {font-size:24px}
+  #app .match01 .hero .clubs label {font-size:16px}
+  #app .match01 .hero .art {width:40%}
+  #app .match01 .hero .art0 {left:0}
+  #app .match01 .hero .art1 {right:0}
+  #app .match01 .livewrap .hero {padding-block:8px}
+  #app .match01 .hero .kicker {font-size:10px}
+  #app .match01 .hero .clubs {margin-top:6px}
+  #app .match01 .hero .clubs label {padding:3px 0}
+  #app .clubpage .profile-scroll .banner:before {max-width:calc(2 * clamp(150px,47svh,210px) + 60px)}
+  #app .clubpage .profile-scroll .banner {background:linear-gradient(#030304 74%,transparent)}
+  #legacy main>.jump {padding-block:10px}
+}

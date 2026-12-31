@@ -126,6 +126,50 @@
     panel.append(group)
     panel.classList.add('leader-panel')
   })
+
+  // Group related blocks once. CSS takes care of rotation and Split View
+  // without duplicating controls or resetting open disclosures.
+  function groupFrom(start, end, name) {
+    if (!start || start === end) return
+    const group = document.createElement('div')
+    group.className = name
+    start.before(group)
+    while (group.nextElementSibling && group.nextElementSibling !== end) {
+      group.append(group.nextElementSibling)
+    }
+  }
+  for (const content of document.querySelectorAll('.clubpage .panel0 .content')) {
+    const totals = content.querySelectorAll(':scope > .grid')[1]?.previousElementSibling
+    if (!totals) continue
+    groupFrom(content.firstElementChild, totals, 'team-results')
+    groupFrom(totals, content.querySelector('footer'), 'team-numbers')
+  }
+  for (const pad of document.querySelectorAll('.matchView .pad:has(> .faceoff .pending)')) {
+    const [watch, form] = pad.querySelectorAll(':scope > h2')
+    const [left, right] = pad.querySelectorAll(':scope > h3')
+    if (!watch || !form || !left || !right) continue
+    pad.classList.add('preview-layout')
+    groupFrom(pad.querySelector('.faceoff').nextElementSibling, watch, 'briefing')
+    groupFrom(watch, form, 'watch-list')
+    groupFrom(left, right, 'recent')
+    groupFrom(right, null, 'recent')
+  }
+  for (const recap of document.querySelectorAll('.duel .recap')) {
+    const [stats, leaders] = recap.querySelectorAll(':scope > h2')
+    if (stats && leaders) groupFrom(stats, leaders, 'comparison-stats')
+  }
+  for (const overview of document.querySelectorAll('.livewrap .overview')) {
+    const leaders = overview.querySelectorAll(':scope > h2')[1]
+    if (!leaders) continue
+    groupFrom(overview.firstElementChild, leaders, 'live-stats')
+    groupFrom(leaders, null, 'live-leaders')
+  }
+  for (const box of document.querySelectorAll('.livewrap .box')) {
+    const [a,b] = box.querySelectorAll(':scope > h2')
+    if (!a || !b) continue
+    groupFrom(a, b, 'team-box')
+    groupFrom(b, box.querySelector('p'), 'team-box')
+  }
   const refresh=()=>finals.forEach(fn=>fn())
   refresh()
   if(document.querySelector('[data-next-matchday]')){
