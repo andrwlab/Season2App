@@ -449,7 +449,7 @@ body {background:#040406}
   #app .match01 .faceoff .latest.battle .middle strong {font-size:40px}
 }
 
-#app > main > header img.journey {width:clamp(95px,27vw,116px);height:auto;max-width:none;margin-right:auto;object-fit:contain}
+#app > main > header img.journey {width:clamp(95px,27vw,116px);height:auto;max-width:none;object-fit:contain}
 #app > main > header span {white-space:nowrap;margin-left:0}
 @media(max-width:365px){#app > main > header{gap:6px;padding-inline:8px}}
 @media(min-width:900px), (min-width:560px) and (orientation:landscape){
@@ -484,3 +484,10 @@ body {background:#040406}
 }
 #legacy .rail.more-left {--left:rgb(0 0 0 / .38)}
 #legacy .rail.more-right {--right:rgb(0 0 0 / .38)}
+
+#app > main > header .tournament-brand {
+  display:flex;align-items:center;gap:6px;margin-right:auto;height:38px;
+}
+#app > main > header img.eagle {
+  width:48px;height:48px;object-fit:contain;max-width:none;
+}

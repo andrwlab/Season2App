@@ -10,17 +10,25 @@
   const cards = [...list.querySelectorAll('.matchCard')]
   const key = el => el.dataset.matchId || el.querySelector('.middle').htmlFor
   const day = id => rounds.findIndex(r => r.includes(id))+1
-  const current = day(key(cards.find(el=>el.classList.contains('livecard')) || cards[0]))
+  const liveCard=cards.find(el=>el.classList.contains('livecard'))
+  const nextRound=rounds.findIndex(ids=>ids.some(id=>id.startsWith('pre')))+1
+  const current=liveCard ? day(key(liveCard)) : nextRound || rounds.length
   const nav = document.createElement('div')
   nav.className='md-select'
+  let selectedDay
   function select(n){
+    selectedDay=n
     for (const card of cards) card.hidden=day(key(card))!==n
     Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i+1===n)))
   }
   rounds.forEach((_,i)=>{
     const button=document.createElement('button')
     button.textContent='MD '+(i+1)
-    button.onclick=()=>select(i+1)
+    button.onclick=()=>{
+      select(i+1)
+      entry.round=i+1
+      history.replaceState(entry,'',address(entry.id))
+    }
     nav.append(button)
   })
   list.replaceChildren(nav,...cards)
@@ -186,6 +194,8 @@
     url.hash=''
     url.searchParams.delete('match')
     url.searchParams.delete('view')
+    url.searchParams.delete('md')
+    if(id==='matches' && entry.round)url.searchParams.set('md',entry.round)
     if(id!=='dash')url.searchParams.set(day(id)?'match':'view',id)
     return url
   }
@@ -197,7 +207,7 @@
   function save(){
     if(!history.state?.journey)return
     entry={...entry,y:scroller()?.scrollTop||0,query:find.value,
-      round:nav.querySelector('[aria-pressed=true]').textContent.split(' ')[1]}
+      round:selectedDay}
     history.replaceState(entry,'')
   }
   function show(){
@@ -221,6 +231,8 @@
     if(entry.round)select(Number(entry.round))
     show()
   }
+  const requestedDay=Number(params.get('md'))
+  if(entry.id==='matches' && rounds[requestedDay-1])entry.round=requestedDay
   function fade(rail){
     rail.classList.toggle('more-left',rail.scrollLeft>2)
     rail.classList.toggle('more-right',rail.scrollWidth-rail.clientWidth-rail.scrollLeft>2)
@@ -250,7 +262,7 @@
     if(e.target.name!=='view')return
     const id=active()
     const same=section(id)===section(entry.id)
-    entry={journey:true,id,depth:entry.depth+Number(!same),y:0,query:find.value}
+    entry={journey:true,id,depth:entry.depth+Number(!same),y:0,query:find.value,round:id==='matches'?selectedDay:undefined}
     history[same?'replaceState':'pushState'](entry,'',address(id))
     show()
   })
