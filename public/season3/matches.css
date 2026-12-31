@@ -9,10 +9,11 @@
 #app .fixture small:first-child{text-transform:uppercase;font-size:10px;font-weight:700}
 #app .fixture .side:before{content:'';position:absolute;inset:0 58% 0 0;z-index:-1;pointer-events:none}
 #app .fixture .side:last-child:before{inset:0 0 0 58%;transform:scaleX(-1)}
-#app .matchCard.pending{background:#040406;min-height:127px}
+#app .matchCard.fixture.pending{background:#000!important;min-height:127px}
 #app .pending .side{gap:10px;padding-top:25px}
 #app .pending .side .icon{width:63px;height:63px;filter:drop-shadow(0 3px 5px black)}
-#app .pending .side:before{background:linear-gradient(90deg,transparent 32%,#040406 99%),linear-gradient(transparent 40%,#040406ee),var(--shade),var(--texture) center/cover}
+#app .pending .middle{background:transparent}
+#app .pending .side:before{background:linear-gradient(90deg,transparent 32%,#000 96%),linear-gradient(transparent 40%,#000e),var(--shade),var(--texture) center/cover}
 #app .pending .middle strong{font-size:clamp(16px,5vw,23px)}
 #app .pending .middle small{color:var(--lime)}
 #app .matchCard.battle{background:black;min-height:clamp(138px,40vw,205px);grid-template-columns:36% 28% 36%;border-radius:0}
@@ -37,7 +38,7 @@
 #app .match01 .hero .score{font-size:clamp(32px,9vw,43px)}
 #app .fixture .side{position:static}
 
-#app .matchView .faceoff .matchCard.pending{background:#040406;border-radius:0}
+#app .matchView .faceoff .matchCard.pending{border-radius:0}
 #app .pending .middle strong{letter-spacing:-.6px;word-spacing:1px}
 #app .matchCard.secondary{background:#121217;border:1px solid #ffffff16;min-height:94px;border-radius:14px}
 #app .secondary .side{font-size:clamp(9px,2.75vw,12px);padding:17px 0 10px}
