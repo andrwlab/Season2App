@@ -13,7 +13,6 @@
   const current = day(key(cards.find(el=>el.classList.contains('livecard')) || cards[0]))
   const nav = document.createElement('div')
   nav.className='md-select'
-  const footer=list.querySelector('footer')
   function select(n){
     for (const card of cards) card.hidden=day(key(card))!==n
     Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i+1===n)))
@@ -24,7 +23,7 @@
     button.onclick=()=>select(i+1)
     nav.append(button)
   })
-  list.replaceChildren(nav,...cards,footer)
+  list.replaceChildren(nav,...cards)
   select(current)
   const finals=[]
   document.querySelectorAll('.screen .matchCard').forEach(card=>{
@@ -172,8 +171,103 @@
   }
   const refresh=()=>finals.forEach(fn=>fn())
   refresh()
-  const requested = new URLSearchParams(location.search).get("match")
-  if (requested && day(requested)) document.getElementById(requested)?.click()
+  // Each actual screen gets a browser entry. A filter belongs to its screen.
+  const app=document.getElementById('app')
+  const back=document.getElementById('back')
+  const find=document.getElementById('find')
+  const active=()=>app.querySelector('input[name=view]:checked').id
+  const scroller=()=>{
+    const screen=[...app.querySelectorAll('.screen')].find(el=>el.clientHeight)
+    return screen?.querySelector(':scope > .profile-scroll') || screen
+  }
+  const section=id=>id.startsWith('dir-')?'directory':id.replace(/^(person-c\d+p\d+).*/, '$1')
+  const address=id=>{
+    const url=new URL(location.href)
+    url.hash=''
+    url.searchParams.delete('match')
+    url.searchParams.delete('view')
+    if(id!=='dash')url.searchParams.set(day(id)?'match':'view',id)
+    return url
+  }
+  const valid=id=>id && document.getElementById(id)?.name==='view'
+  const params=new URLSearchParams(location.search)
+  const requested=params.get('match')||params.get('view')
+  let entry=history.state?.journey && valid(history.state.id)?history.state:
+    {journey:true,id:valid(requested)?requested:active(),depth:0,y:0}
+  function save(){
+    if(!history.state?.journey)return
+    entry={...entry,y:scroller()?.scrollTop||0,query:find.value,
+      round:nav.querySelector('[aria-pressed=true]').textContent.split(' ')[1]}
+    history.replaceState(entry,'')
+  }
+  function show(){
+    back.hidden=!entry.depth && entry.id==='dash'
+    const el=scroller()
+    if(!el)return
+    el.scrollTop=entry.y
+    const rail=[...el.querySelectorAll('.season-strip')].find(r=>r.clientWidth)
+    if(rail){
+      const label=rail.querySelector('.active')
+      rail.scrollLeft=label===rail.lastElementChild?rail.scrollWidth:0
+      fade(rail)
+    }
+  }
+  function restore(){
+    document.getElementById(entry.id).checked=true
+    if(find.value!==(entry.query||'')){
+      find.value=entry.query||''
+      find.dispatchEvent(new Event('input'))
+    }
+    if(entry.round)select(Number(entry.round))
+    show()
+  }
+  function fade(rail){
+    rail.classList.toggle('more-left',rail.scrollLeft>2)
+    rail.classList.toggle('more-right',rail.scrollWidth-rail.clientWidth-rail.scrollLeft>2)
+  }
+  const observer=new ResizeObserver(items=>items.forEach(({target})=>fade(target)))
+  for(const rail of app.querySelectorAll('.directory .pane > nav,.personRail nav')){
+    rail.classList.add('season-strip')
+    rail.setAttribute('aria-label','Seasons')
+    if(rail.children.length<3)continue
+    rail.classList.add('scrollable')
+    rail.addEventListener('scroll',()=>fade(rail),{passive:true})
+    rail.addEventListener('focusin',e=>{
+      if(e.target.matches(':focus-visible'))rail.scrollLeft=e.target===rail.lastElementChild?rail.scrollWidth:0
+    })
+    observer.observe(rail)
+  }
+  for(const rail of document.querySelectorAll('#legacy .rail')){
+    rail.addEventListener('scroll',()=>fade(rail),{passive:true})
+    observer.observe(rail)
+  }
+  history.replaceState(entry,'')
+  restore()
+  app.addEventListener('click',e=>{
+    if(e.target.closest('label,.matchCard,a[href^="#"]'))save()
+  },true)
+  app.addEventListener('change',e=>{
+    if(e.target.name!=='view')return
+    const id=active()
+    const same=section(id)===section(entry.id)
+    entry={journey:true,id,depth:entry.depth+Number(!same),y:0,query:find.value}
+    history[same?'replaceState':'pushState'](entry,'',address(id))
+    show()
+  })
+  window.addEventListener('popstate',e=>{
+    if(!e.state?.journey)return
+    entry=e.state
+    restore()
+    requestAnimationFrame(restore)
+  })
+  back.onclick=()=>{
+    if(entry.depth){save();history.back()}
+    else{
+      entry={journey:true,id:'dash',depth:0,y:0}
+      history.replaceState(entry,'',address('dash'))
+      restore()
+    }
+  }
   if(document.querySelector('[data-next-matchday]')){
     setInterval(refresh,30000)
     document.addEventListener('visibilitychange',refresh)
