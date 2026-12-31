@@ -27,14 +27,14 @@
   list.replaceChildren(nav,...cards,footer)
   select(current)
   const finals=[]
-  document.querySelectorAll('.screen.dashboard .matchCard,.screen.matches .matchCard,.screen.matchView .faceoff .matchCard').forEach(card=>{
+  document.querySelectorAll('.screen .matchCard').forEach(card=>{
     const mid=card.querySelector('.middle')
     const id=mid.htmlFor || [...card.closest('.screen').classList].find(v=>day(v))
     if(!day(id))return
     const sides=[...card.querySelectorAll('.side')]
     const teamIndices=new Map(sides.map(side=>[side,Number(side.htmlFor.slice(4))]))
     // A fixture in a list has a single destination. Keep team links in match details.
-    if(card.closest('.screen.dashboard,.screen.matches')){
+    if(mid.htmlFor){
       card.dataset.matchId=id
       card.tabIndex=0
       card.setAttribute('role','button')
@@ -63,11 +63,15 @@
       side.style.setProperty(state==='preview'?'--texture':'--animal',url)
       side.style.setProperty('--shade',i<2?'radial-gradient(circle at 40% 46%,#06070afd 15%,transparent 56%)':'linear-gradient(transparent,transparent)')
     }
-    if(pending){
+    const secondary=!card.closest('.dashboard,.matches,.faceoff')
+    if(secondary){
+      card.classList.add('secondary')
+      mid.querySelector('small:last-child')?.remove()
+    }else if(pending){
       card.classList.add('pending')
       sides.forEach(s=>art(s,'preview'))
       const slot=rounds[day(id)-1].indexOf(id)
-      mid.innerHTML='<small>Preview ›</small><strong>'+['3:00 PM','3:30 PM','4:00 PM'][slot]+'</strong>'
+      mid.innerHTML='<small>Preview'+(mid.htmlFor || card.dataset.matchId?' ›':'')+'</small><strong>'+['3:00 PM','3:30 PM','4:00 PM'][slot]+'</strong>'
     }else if(live){
       card.classList.add('battle')
       sides.forEach(s=>art(s,'live'))
@@ -83,6 +87,21 @@
         if(show) sides.forEach((s,i)=>art(s,(i===0)===(a>b)?'win':'loss'))
       })
     }
+  })
+  // The disclosure belongs to the row above it, independent of sort order.
+  document.querySelectorAll('.standings .expand,.teamstats .expand').forEach(panel=>{
+    const row=panel.previousElementSibling
+    const team=row.querySelector('.mini')
+    if(!team)return
+    const summary=panel.querySelector('summary')
+    summary.setAttribute('aria-label',team.textContent+' · Team leaders')
+    summary.textContent=''
+    const group=document.createElement('div')
+    group.className='leader-map theme'+team.htmlFor.slice(4)
+    const badge=team.querySelector('.icon').cloneNode(true)
+    group.append(badge,...panel.querySelectorAll('.leader'))
+    panel.append(group)
+    panel.classList.add('leader-panel')
   })
   const refresh=()=>finals.forEach(fn=>fn())
   refresh()
