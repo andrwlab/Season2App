@@ -126,13 +126,6 @@
     panel.append(group)
     panel.classList.add('leader-panel')
   })
-  // Anchor the artwork to the visible area while the log grows independently.
-  document.querySelectorAll('.screen article > .banner').forEach(banner=>{
-    const layer=document.createElement('div')
-    layer.className='profile-art'
-    layer.setAttribute('aria-hidden','true')
-    banner.after(layer)
-  })
   const refresh=()=>finals.forEach(fn=>fn())
   refresh()
   if(document.querySelector('[data-next-matchday]')){
