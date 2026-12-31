@@ -10,28 +10,120 @@
   const cards = [...list.querySelectorAll('.matchCard')]
   const key = el => el.dataset.matchId || el.querySelector('.middle').htmlFor
   const day = id => rounds.findIndex(r => r.includes(id))+1
+  // Isolated, score-only snapshot. A reload without scenario restores the live demo.
+  const closed=new URLSearchParams(location.search).get('scenario')==='md5'
+  const fixture=id=>cards.find(card=>key(card)===id)
+  const simulated=new Map([['match24',[25,21]],['pre35',[22,25]]])
+  if(closed){
+    for(const [id,score] of simulated){
+      const card=fixture(id)
+      card.classList.remove('livecard')
+      card.querySelector('.middle').innerHTML='<small>Final</small><strong>'+score.join(' – ')+'</strong><small>1 set</small>'
+      const pad=document.querySelector('.'+id+'.matchView .pad')
+      const hero=document.createElement('div')
+      hero.className='faceoff'
+      const detail=card.cloneNode(true)
+      detail.querySelector('.middle').removeAttribute('for')
+      hero.append(detail)
+      const summary=document.createElement('div')
+      summary.className='brief simulated-summary'
+      summary.innerHTML=(id==='match24'?'<b>Vipers move into the top four</b>Green Vipers improve to 2–2. White Hawks fall to 1–3 and face Black Mambas next.':'<b>Mambas take third</b>Black Mambas finish Matchday 4 at 2–2, ahead of Green Vipers on point difference (0 vs −4). Pink Panthers drop to 1–3.')
+      const link=document.createElement('label')
+      link.className='allLink'
+      link.htmlFor='standings'
+      link.textContent='Standings ›'
+      summary.append(document.createElement('br'),link)
+      pad.replaceChildren(pad.querySelector('.returnbar'),hero,summary)
+      pad.insertAdjacentHTML('beforeend','<footer>Simulated final · No player stats recorded</footer>')
+    }
+    const home=document.querySelector('.dashboard .pad')
+    home.classList.add('last-round')
+    const title=home.querySelector('h2')
+    title.innerHTML='Matchday 5<small>Final round · Demo</small>'
+    const results=home.querySelectorAll('h2')[1]
+    const copy=id=>fixture(id).cloneNode(true)
+    home.querySelectorAll(':scope > .faceoff,:scope > .matchCard').forEach(c=>c.remove())
+    results.before(...rounds[4].map(copy))
+    results.firstChild.textContent='Matchday 4'
+    const previous=home.querySelector('.cardlist')
+    previous.replaceChildren(...rounds[3].map(copy))
+  }
+  const finished=card=>/^final$/i.test(card.querySelector('.middle small')?.textContent.trim())
   const liveCard=cards.find(el=>el.classList.contains('livecard') || el.querySelector('.middle .live'))
-  const nextRound=rounds.findIndex(ids=>ids.some(id=>id.startsWith('pre')))+1
+  const nextRound=rounds.findIndex(ids=>ids.some(id=>!finished(fixture(id))))+1
   const current=liveCard ? day(key(liveCard)) : nextRound || rounds.length
   const nav = document.createElement('div')
   nav.className='md-select'
+  const stages=[...rounds.map((_,i)=>'MD '+(i+1)),'Semifinals','3rd Place','Final']
+  const playoffs=document.createElement('div')
+  playoffs.className='knockout'
+  const pairs=[
+    [['1st','4th','Semifinal 1'],['2nd','3rd','Semifinal 2']],
+    [['SF 1 loser','SF 2 loser','Third place']],
+    [['SF 1 winner','SF 2 winner','Final']]
+  ]
+  const stageTitle=document.querySelector('.matches .intro small')
+  nav.setAttribute('aria-label','Matchdays and playoffs')
   let selectedDay
-  function select(n){
-    selectedDay=n
-    for (const card of cards) card.hidden=day(key(card))!==n
-    Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i+1===n)))
+  function reveal(){
+    if(!nav.clientWidth)return
+    const item=nav.children[selectedDay-1]
+    nav.scrollLeft=item.offsetLeft-(nav.clientWidth-item.offsetWidth)/2
+    edges()
   }
-  rounds.forEach((_,i)=>{
-    const button=document.createElement('button')
-    button.textContent='MD '+(i+1)
-    button.onclick=()=>{
-      select(i+1)
-      entry.round=i+1
-      history.replaceState(entry,'',address(entry.id))
+  function edges(){
+    nav.classList.toggle('left-fade',nav.scrollLeft>2)
+    nav.classList.toggle('right-fade',nav.scrollWidth-nav.clientWidth-nav.scrollLeft>2)
+  }
+  nav.addEventListener('scroll',edges,{passive:true})
+  new ResizeObserver(reveal).observe(nav)
+  function select(n){
+    if(!stages[n-1])return
+    selectedDay=n
+    for(const card of cards)card.hidden=day(key(card))!==n
+    Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i+1===n)))
+    const bracket=pairs[n-rounds.length-1]
+    stageTitle.textContent=bracket?'Playoffs':'Round 1'
+    playoffs.hidden=!bracket
+    if(bracket){
+      playoffs.innerHTML=bracket.map(([a,b,title])=>`<section><small>${title}</small><div><strong>${a}</strong><span>VS</span><strong>${b}</strong></div></section>`).join('')+
+        '<p>'+(n===6?'The top four teams qualify after Matchday 5.':'Teams will be confirmed after both semifinals.')+'</p>'
     }
+    reveal()
+  }
+  function changeStage(n){
+    if(!stages[n-1])return
+    select(n)
+    entry.round=n
+    history.replaceState(entry,'',address(entry.id))
+  }
+  stages.forEach((stage,i)=>{
+    const button=document.createElement('button')
+    button.textContent=stage
+    button.onclick=()=>changeStage(i+1)
     nav.append(button)
   })
-  list.replaceChildren(nav,...cards)
+  list.replaceChildren(nav,...cards,playoffs)
+  let start
+  list.addEventListener('touchstart',e=>{
+    const t=e.touches[0]
+    start=e.touches.length===1 && t.clientX>26 && t.clientX<innerWidth-26 ? [t.clientX,t.clientY] : null
+  },{passive:true})
+  list.addEventListener('touchcancel',()=>start=null)
+  list.addEventListener('touchend',e=>{
+    if(!start)return
+    const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1]
+    start=null
+    if(Math.abs(dx)<42 || Math.abs(dx)<Math.abs(dy)*1.5)return
+    if(e.cancelable)e.preventDefault()
+    changeStage(selectedDay-Math.sign(dx))
+  },{passive:false})
+  nav.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault()
+    changeStage(selectedDay+(e.key==='ArrowRight'?1:-1))
+    nav.children[selectedDay-1].focus({preventScroll:true})
+  })
   select(current)
   // Build the standings from the same fixtures as Matches, excluding live scores.
   const table=document.querySelector('.standings .pad')
@@ -41,7 +133,7 @@
   }))
   const byId=new Map(rows.map(r=>[r.id,r]))
   for(const card of cards){
-    if(card===liveCard || !card.querySelector('.middle small')?.textContent.trim().match(/^final$/i))continue
+    if(card===liveCard || !finished(card))continue
     const [a,b]=[...card.querySelectorAll('.side')].map(el=>byId.get(Number(el.htmlFor.slice(4))))
     const [x,y]=card.querySelector('strong').textContent.match(/\d+/g).map(Number)
     for(const [team,pf,pa] of [[a,x,y],[b,y,x]]){
@@ -95,6 +187,60 @@
   rules.className='ranking-rules'
   rules.innerHTML='<strong>Ranking & tie-breaks</strong><p>Teams are ranked by wins, then by point difference (+/−) across all completed matches.</p><p>Point difference = points scored − points conceded. Teams still tied share the same rank for now.</p><p>The top four advance to the semifinals. 1st vs 4th and 2nd vs 3rd.</p>'
   footer.before(rules)
+  if(closed){
+    const stories={
+      pre03:'The Dragons have secured first place. Pink Panthers need a win and help from other results to reach the top four.',
+      pre12:'Both teams are 2–2. The winner clinches a semifinal spot. The loser could still advance on point difference.',
+      pre45:'Black Mambas advance with a win. White Hawks must win to stay in contention and could need a big margin.'
+    }
+    for(const [id,story] of Object.entries(stories)){
+      const pad=document.querySelector('.'+id+' .pad')
+      pad.querySelector('div.brief').textContent=story
+      for(const label of pad.querySelectorAll('label.brief[for^="team"]')){
+        const team=byId.get(Number(label.htmlFor.slice(4)))
+        label.querySelector('b').textContent=team.wins+' W · '+(team.played-team.wins)+' L'
+        label.querySelector('small').textContent='#'+team.row.firstElementChild.textContent+' in standings'
+      }
+      for(const h of pad.querySelectorAll('h3')){
+        const team=teams.indexOf(h.textContent.trim().replaceAll(' ','-'))
+        const recent=rounds[3].find(k=>k.endsWith(String(team))||k.at(-2)===String(team))
+        if(simulated.has(recent)){
+          const latest=fixture(recent).cloneNode(true)
+          latest.hidden=false
+          h.after(latest)
+        }
+      }
+    }
+    for(const team of rows){
+      const content=document.querySelector('.clubpage'+team.id+' .panel0 .content')
+      const rank=Number(team.row.firstElementChild.textContent)
+      const nums=[rank+(['th','st','nd','rd'][rank]||'th'),team.played,team.wins,team.played-team.wins,(team.diff>0?'+':'')+team.diff]
+      content.querySelector('.grid').querySelectorAll('b').forEach((el,i)=>el.textContent=nums[i])
+      const live=content.querySelector('.livecard')
+      if(live){live.previousElementSibling.remove();live.remove()}
+      for(const [id,score] of simulated){
+        const pair=id.slice(-2).split('').map(Number)
+        const i=pair.indexOf(team.id)
+        if(i<0)continue
+        const opp=pair[1-i]
+        const first=content.querySelector('.result')
+        const result=first.cloneNode(true)
+        result.querySelector('.mini').replaceWith(byId.get(opp).row.querySelector('.mini').cloneNode(true))
+        const won=score[i]>score[1-i]
+        result.querySelector('i').className=won?'win':'loss'
+        result.querySelector('i').textContent=won?'W':'L'
+        result.querySelector('.score').htmlFor=id
+        result.querySelector('.score').textContent=score[i]+' – '+score[1-i]
+        first.before(result)
+        content.querySelector('.upcoming [for="team'+opp+'"]')?.remove()
+      }
+    }
+    document.querySelector('header .tournament-brand')?.parentElement.setAttribute('title','Matchday 5 simulation')
+    const note=document.createElement('small')
+    note.style.cssText='display:block;color:#bbb;font-size:12px;margin:12px 0'
+    note.textContent='Simulated results · Player stats exclude the two simulated matches.'
+    document.querySelector('.dashboard .cardlist').after(note)
+  }
   const finals=[]
   document.querySelectorAll('.screen .matchCard').forEach(card=>{
     const mid=card.querySelector('.middle')
@@ -122,7 +268,8 @@
         part.onkeydown=null
       }
     }
-    const pending=id.startsWith('pre')
+    if(closed && day(id)===4 && card.closest('.dashboard'))card.classList.add('latest')
+    const pending=id.startsWith('pre') && !finished(card)
     const live=card.classList.contains('livecard')||!!mid.querySelector('.live')
     card.style.removeProperty('background')
     card.classList.add('fixture')
@@ -151,7 +298,7 @@
       finals.push(()=>{
         // Optional YYYY-MM-DD next matchday from the tournament schedule.
         const next=card.dataset.nextMatchday
-        const show=next ? panama.format(new Date())<next : day(id)>=current
+        const show=next ? panama.format(new Date())<next : day(id)>=(closed?4:current)
         card.classList.toggle('battle',show)
         if(show) sides.forEach((s,i)=>art(s,(i===0)===(a>b)?'win':'loss'))
       })
@@ -294,7 +441,7 @@
     show()
   }
   const requestedDay=Number(params.get('md'))
-  if(entry.id==='matches' && rounds[requestedDay-1])entry.round=requestedDay
+  if(entry.id==='matches' && stages[requestedDay-1])entry.round=requestedDay
   function fade(rail){
     rail.classList.toggle('more-left',rail.scrollLeft>2)
     rail.classList.toggle('more-right',rail.scrollWidth-rail.clientWidth-rail.scrollLeft>2)

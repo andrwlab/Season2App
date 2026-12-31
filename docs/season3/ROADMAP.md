@@ -8,10 +8,13 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 - [x] Standings de la demo. Calcular partidos, victorias, derrotas y diferencia con los marcadores finales. Mostrar la zona provisional de playoffs, el partido en vivo únicamente mientras se juega y el criterio de desempate.
 - [ ] Cerrar el reglamento de empates tras igualdad en victorias y diferencia global. Probar empates simples, triples y en la línea del cuarto lugar.
 - [ ] Unificar resultados, perfiles, previas y tabla en una misma fuente. Recalcular al cerrar, corregir o reabrir un partido.
-- [ ] Simular el cierre de MD4 y la apertura de MD5. Activar la siguiente jornada cuando se confirmen todos los resultados de la anterior. MD1 se activa desde el inicio. Mantener el arte de victoria hasta el día de la siguiente jornada.
+- [x] Simular el cierre de MD4 y la apertura de MD5 con `?scenario=md5`. Los dos partidos simulados solo aportan marcadores.
+- [ ] Activar la siguiente jornada cuando se confirmen todos los resultados de la anterior. MD1 se activa desde el inicio. Mantener el arte de victoria hasta el día de la siguiente jornada.
 - [ ] Calcular clasificación matemática y eliminación con todos los partidos restantes. Distinguir puesto provisional, cupo asegurado y eliminación. Mostrar qué necesita cada equipo en la previa. Validar que un resultado parcial nunca selle un cupo.
 
 ## 2. Playoffs
+
+- [x] Navegación táctil entre jornadas, semifinales, tercer puesto y final con cruces provisionales.
 
 - [ ] Generar el cuadro interactivo al confirmar las 15 finales de la fase regular y resolver empates. Mantener la clasificación regular separada de playoffs.
 - [ ] Semifinales, partido por el bronce y final. Validar formato de sets y avance de ganadores y perdedores.
