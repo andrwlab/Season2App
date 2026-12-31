@@ -10,7 +10,7 @@
   const cards = [...list.querySelectorAll('.matchCard')]
   const key = el => el.dataset.matchId || el.querySelector('.middle').htmlFor
   const day = id => rounds.findIndex(r => r.includes(id))+1
-  const liveCard=cards.find(el=>el.classList.contains('livecard'))
+  const liveCard=cards.find(el=>el.classList.contains('livecard') || el.querySelector('.middle .live'))
   const nextRound=rounds.findIndex(ids=>ids.some(id=>id.startsWith('pre')))+1
   const current=liveCard ? day(key(liveCard)) : nextRound || rounds.length
   const nav = document.createElement('div')
@@ -33,6 +33,68 @@
   })
   list.replaceChildren(nav,...cards)
   select(current)
+  // Build the standings from the same fixtures as Matches, excluding live scores.
+  const table=document.querySelector('.standings .pad')
+  const rows=[...table.querySelectorAll('.leagueRow:not(.tablehead)')].map(row=>({
+    row,panel:row.nextElementSibling,id:Number(row.querySelector('.mini').htmlFor.slice(4)),
+    played:0,wins:0,diff:0,
+  }))
+  const byId=new Map(rows.map(r=>[r.id,r]))
+  for(const card of cards){
+    if(card===liveCard || !card.querySelector('.middle small')?.textContent.trim().match(/^final$/i))continue
+    const [a,b]=[...card.querySelectorAll('.side')].map(el=>byId.get(Number(el.htmlFor.slice(4))))
+    const [x,y]=card.querySelector('strong').textContent.match(/\d+/g).map(Number)
+    for(const [team,pf,pa] of [[a,x,y],[b,y,x]]){
+      team.played++
+      team.diff+=pf-pa
+      if(pf>pa)team.wins++
+    }
+  }
+  rows.sort((a,b)=>b.wins-a.wins || b.diff-a.diff)
+  const sameRecord=(a,b)=>a && b && a.wins===b.wins && a.diff===b.diff
+  const cutTied=sameRecord(rows[3],rows[4])
+  let rank=0
+  const heading=table.querySelector('.tablehead')
+  let anchor=heading
+  rows.forEach(({row,panel,played,wins,diff},i)=>{
+    anchor.after(row,panel)
+    anchor=panel
+    if(!sameRecord(rows[i-1],rows[i]))rank=i+1
+    row.firstElementChild.textContent=rank
+    row.classList.toggle('in-zone',i<4 && !(cutTied && sameRecord(rows[i],rows[3])))
+    row.querySelectorAll('b').forEach((el,j)=>el.textContent=[played,wins,played-wins,diff>0?'+'+diff:diff][j])
+  })
+  // Reuse the live fixture before match-card handlers are bound.
+  const footer=table.querySelector('footer')
+  table.querySelectorAll('h2,.matchCard').forEach(el=>el.remove())
+  if(liveCard){
+    const title=document.createElement('h2')
+    title.textContent='Live now'
+    const copy=liveCard.cloneNode(true)
+    copy.hidden=false
+    footer.before(title,copy)
+  }
+  const zone=document.createElement('div')
+  zone.className='playoff-zone'
+  zone.innerHTML='<div><strong>Playoff picture</strong><small>Current top 4</small></div>'
+  if(cutTied)zone.querySelector('small').textContent='Fourth place is tied'
+  for(const team of rows.slice(0,4).filter(t=>!cutTied || !sameRecord(t,rows[3]))){
+    const logo=team.row.querySelector('.icon').cloneNode(true)
+    logo.title=team.row.querySelector('.mini').textContent
+    const link=document.createElement('label')
+    link.htmlFor=team.row.querySelector('.mini').htmlFor
+    link.setAttribute('aria-label',logo.title)
+    link.setAttribute('role','button')
+    link.tabIndex=0
+    link.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();link.click()}}
+    link.append(logo)
+    zone.append(link)
+  }
+  heading.before(zone)
+  const rules=document.createElement('div')
+  rules.className='ranking-rules'
+  rules.innerHTML='<strong>Ranking & tie-breaks</strong><p>Teams are ranked by wins, then by point difference (+/−) across all completed matches.</p><p>Point difference = points scored − points conceded. Teams still tied share the same rank for now.</p><p>The top four advance to the semifinals. 1st vs 4th and 2nd vs 3rd.</p>'
+  footer.before(rules)
   const finals=[]
   document.querySelectorAll('.screen .matchCard').forEach(card=>{
     const mid=card.querySelector('.middle')

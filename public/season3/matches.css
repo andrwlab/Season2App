@@ -111,3 +111,11 @@
 #app .clubpage .livecard .side {font-size:clamp(11px,3vw,15px)}
 #app .match01 .outcome .post-record {font:600 clamp(11px,3.25vw,14px)/1.5 Jakarta;color:white}
 #app .match01 .outcome p {padding:0}
+
+#app .standings .playoff-zone{display:flex;align-items:center;gap:clamp(5px,2vw,16px);margin:0 0 14px;padding:12px 4px;border-top:1px solid #25252a}
+#app .playoff-zone>div{margin-right:auto;display:grid;gap:5px;font-size:clamp(13px,3.6vw,17px)}
+#app .playoff-zone small{color:var(--lime);font-size:12px}
+#app .playoff-zone .icon{width:clamp(30px,9vw,50px);height:clamp(30px,9vw,50px)}
+#app .standings .in-zone>span:first-child{color:var(--lime)}
+#app .standings .ranking-rules{border-top:1px solid #292930;margin-top:20px;padding:18px 4px 0;font-size:16px}
+#app .standings .ranking-rules p{color:#c4c4cc;font-size:13px;line-height:1.55;margin:8px 0}
