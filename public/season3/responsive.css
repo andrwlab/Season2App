@@ -449,18 +449,15 @@ body {background:#040406}
   #app .match01 .faceoff .latest.battle .middle strong {font-size:40px}
 }
 
-#app > main > header .journey {
-  color:white;font-size:clamp(14px,4vw,18px);letter-spacing:-.035em;
-  font-weight:700;line-height:1.1;margin-right:auto;
-}
+#app > main > header img.journey {width:clamp(95px,27vw,116px);height:auto;max-width:none;margin-right:auto;object-fit:contain}
 #app > main > header span {white-space:nowrap;margin-left:0}
 @media(max-width:365px){#app > main > header{gap:6px;padding-inline:8px}}
 @media(min-width:900px), (min-width:560px) and (orientation:landscape){
-  #app > main > header .journey {font-size:14px;max-width:70px}
+  #app > main > header img.journey {width:88px}
   #app .bottom {width:min(calc(100% - 296px),720px);justify-self:end;margin-right:110px}
 }
 @media(max-width:1079px) and (min-width:560px) and (orientation:landscape), (min-width:900px) and (max-width:1079px){
-  #app .bottom {width:calc(100% - 200px);justify-self:end;margin-right:8px}
+  #app .bottom {width:calc(100% - 212px);justify-self:end;margin-right:8px}
 }
 #app .pane nav.season-strip {
   display:flex;gap:0;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;
