@@ -17,12 +17,16 @@
     "set:user-role": "tsx scripts/setUserRole.ts",
     "seed:football-2026": "tsx scripts/seedFootball2026.ts",
     "duplicate:football-2026": "tsx scripts/duplicateFootball2026.ts",
-    "seed:sabis-volleyball-2026": "tsx scripts/seedSabisVolleyball2026.ts"
+    "seed:sabis-volleyball-2026": "tsx scripts/seedSabisVolleyball2026.ts",
+    "season3:emulators": "npx --yes firebase-tools@13.35.1 emulators:start --project demo-season3 --config firebase.season3-demo.json",
+    "season3:review": "node scripts/season3/seed.mjs && vite build --mode rehearsal --outDir dist-season3-review && node scripts/season3/preview.mjs dist-season3-review 4176",
+    "season3:verify": "node scripts/season3/seed.mjs && node scripts/season3/rehearse.mjs",
+    "season3:test": "tsx --test tests/season3-score.test.ts"
   },
   "dependencies": {
     "chart.js": "^4.4.9",
-    "firebase-admin": "^12.7.0",
     "firebase": "^11.6.0",
+    "firebase-admin": "^12.7.0",
     "react": "^19.0.0",
     "react-chartjs-2": "^5.3.0",
     "react-dom": "^19.0.0",
@@ -38,6 +42,7 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^15.15.0",
+    "playwright-core": "^1.61.1",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.2",

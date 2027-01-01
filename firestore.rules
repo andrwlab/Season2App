@@ -279,6 +279,18 @@ service cloud.firestore {
 
     // Standalone SABIS volleyball hub. These collections are intentionally
     // separate from football pilot data and the legacy season statistics.
+    match /volleyballSeasons/season-3 {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /fixtures/{fixtureId} {
+        allow read: if true;
+        allow create, delete: if isAdmin();
+        allow update: if isAdmin() || (isScorekeeper()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["started", "revision", "events"])
+          && request.resource.data.revision == resource.data.revision + 1);
+      }
+    }
+
     match /sabisVolleyballMatches/{matchId} {
       allow read: if true;
       allow create, update: if isAdmin() || isScorekeeper();
