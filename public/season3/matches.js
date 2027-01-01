@@ -62,6 +62,63 @@
     [['SF 1 loser','SF 2 loser','Third place']],
     [['SF 1 winner','SF 2 winner','Final']]
   ]
+  function applyArt(side,i,state){
+      const url='url("./assets/matches/'+teams[i]+'/'+state+'.webp")'
+      side.style.setProperty(state==='preview'?'--texture':'--animal',url)
+      side.style.setProperty('--shade',i<2?'radial-gradient(circle at 40% 46%,#06070afd 15%,transparent 56%)':'linear-gradient(transparent,transparent)')
+    }
+  // These pairings illustrate each stage independently. They are never seeded as results.
+  const demoParams=new URLSearchParams(location.search)
+  const artworkDemo=demoParams.get('scenario')==='playoffs'
+  const samples=[
+    [['sf1',0,2,'3:00 PM'],['sf2',1,5,'3:30 PM']],
+    [['bronze',2,5,'3:00 PM']],
+    [['final',0,1,'4:00 PM']]
+  ]
+  const playoffViews=new Map()
+  function playoffSample([id,a,b,time],title,n){
+    const live=demoParams.get('live')===id
+    const card=document.createElement('div')
+    card.className='matchCard fixture '+(live?'battle livecard':'pending')
+    function side(i){
+      const node=fixture(rounds[4].find(k=>k.slice(-2).includes(String(i)))).querySelector('.side[for="team'+i+'"]').cloneNode(true)
+      applyArt(node,i,live?'live':'preview')
+      return node
+    }
+    const mid=document.createElement('div')
+    mid.className='middle'
+    mid.innerHTML=live?'<small><span class="live">Live</span></small><strong>8 – 6</strong><small>Set 1</small>':'<small>Preview ›</small><strong>'+time+'</strong>'
+    card.append(side(a),mid,side(b))
+    const target='playoff-'+id
+    const radio=document.createElement('input')
+    radio.type='radio'
+    radio.name='view'
+    radio.id=target
+    document.getElementById('matches').after(radio)
+    const page=document.createElement('div')
+    page.className='screen matchView '+target
+    page.innerHTML='<div class="pad"><div class="returnbar"><label for="matches">‹ Matches</label><small>'+title+' · Demo</small></div><div class="faceoff"></div><h2>'+(live?'Live score':'What’s at stake')+'</h2><div class="brief"></div><footer>Playoff design demo · Illustrative matchup</footer></div>'
+    const hero=card.cloneNode(true)
+    if(!live)hero.querySelector('small').textContent='Preview'
+    page.querySelector('.faceoff').append(hero)
+    const stakes=n===6?'The winner advances to the final. The other team plays for bronze.':n===7?'The winner takes the bronze medal.':'The winner takes the Season 3 championship.'
+    page.querySelector('.brief').textContent=(live?'Set 1 · '+teams[a].replaceAll('-',' ')+' leads 8–6. ':'')+stakes
+    list.closest('.screen').after(page)
+    card.querySelectorAll('.side').forEach(s=>{
+      s.removeAttribute('for')
+      s.removeAttribute('role')
+      s.removeAttribute('tabindex')
+    })
+    card.setAttribute('role','button')
+    card.tabIndex=0
+    card.onclick=()=>radio.click()
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();radio.click()}}
+    const head=document.createElement('h2')
+    head.textContent=title
+    playoffViews.set(target,n)
+    return [head,card]
+  }
+  const mockStages=artworkDemo?samples.map((stage,i)=>stage.flatMap((match,j)=>playoffSample(match,pairs[i][j][2],6+i))):[]
   const stageTitle=document.querySelector('.matches .intro small')
   nav.setAttribute('aria-label','Matchdays and playoffs')
   let selectedDay
@@ -85,7 +142,11 @@
     const bracket=pairs[n-rounds.length-1]
     stageTitle.textContent=bracket?'Playoffs':'Round 1'
     playoffs.hidden=!bracket
-    if(bracket){
+    if(bracket && artworkDemo){
+      const note=document.createElement('p')
+      note.textContent='Design demo · Illustrative matchups and times'
+      playoffs.replaceChildren(...mockStages[n-6],note)
+    }else if(bracket){
       playoffs.innerHTML=bracket.map(([a,b,title])=>`<section><small>${title}</small><div><strong>${a}</strong><span>VS</span><strong>${b}</strong></div></section>`).join('')+
         '<p>'+(n===6?'The top four teams qualify after Matchday 5.':'Teams will be confirmed after both semifinals.')+'</p>'
     }
@@ -221,7 +282,7 @@
     guide.append(label)
   }
   anchor.after(guide)
-  const capNote='Demo rule · First to 25, win by two. At 26–26, the next point wins.'
+  const capNote='Single-set regular season · Demo rule · First to 25, win by two. At 26–26, the next point wins.'
   rules.insertAdjacentHTML('beforeend','<p>'+capNote+'</p>')
   for(const id of rounds.flat().filter(id=>id.startsWith('pre')&&!finished(fixture(id)))){
     const pad=document.querySelector('.'+id+' .pad')
@@ -321,12 +382,7 @@
     const live=card.classList.contains('livecard')||!!mid.querySelector('.live')
     card.style.removeProperty('background')
     card.classList.add('fixture')
-    const art=(side,state)=>{
-      const i=teamIndices.get(side)
-      const url='url("./assets/matches/'+teams[i]+'/'+state+'.webp")'
-      side.style.setProperty(state==='preview'?'--texture':'--animal',url)
-      side.style.setProperty('--shade',i<2?'radial-gradient(circle at 40% 46%,#06070afd 15%,transparent 56%)':'linear-gradient(transparent,transparent)')
-    }
+    const art=(side,state)=>applyArt(side,teamIndices.get(side),state)
     const secondary=!card.closest('.dashboard,.matches,.faceoff')
     if(secondary && !live){
       card.classList.add('secondary')
@@ -488,7 +544,8 @@
     if(entry.round)select(Number(entry.round))
     show()
   }
-  const requestedDay=Number(params.get('md'))
+  const requestedDay=playoffViews.get(entry.id)||Number(params.get('md'))
+  if(playoffViews.has(entry.id))entry.round=requestedDay
   if(entry.id==='matches' && stages[requestedDay-1])entry.round=requestedDay
   function fade(rail){
     rail.classList.toggle('more-left',rail.scrollLeft>2)

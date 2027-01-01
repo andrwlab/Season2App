@@ -15,6 +15,7 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 ## 2. Playoffs
 
 - [x] Navegación táctil entre jornadas, semifinales, tercer puesto y final con cruces provisionales.
+- [x] Demo visual con `?scenario=playoffs&view=matches&md=6`. Las previas usan escudos y texturas. Solo al iniciar el partido aparecen las mascotas enfrentadas. Los cruces y horarios son ilustrativos.
 
 - [ ] Generar el cuadro interactivo al confirmar las 15 finales de la fase regular y resolver empates. Mantener la clasificación regular separada de playoffs.
 - [ ] Semifinales, partido por el bronce y final. Validar formato de sets y avance de ganadores y perdedores.
