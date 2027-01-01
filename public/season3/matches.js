@@ -187,20 +187,68 @@
   rules.className='ranking-rules'
   rules.innerHTML='<strong>Ranking & tie-breaks</strong><p>Teams are ranked by wins, then by point difference (+/−) across all completed matches.</p><p>Point difference = points scored − points conceded. Teams still tied share the same rank for now.</p><p>The top four advance to the semifinals. 1st vs 4th and 2nd vs 3rd.</p>'
   footer.before(rules)
-  if(closed){
-    const stories={
-      pre03:'The Dragons have secured first place. Pink Panthers need a win and help from other results to reach the top four.',
-      pre12:'Both teams are 2–2. The winner clinches a semifinal spot. The loser could still advance on point difference.',
-      pre45:'Black Mambas advance with a win. White Hawks must win to stay in contention and could need a big margin.'
-    }
-    for(const [id,story] of Object.entries(stories)){
-      const pad=document.querySelector('.'+id+' .pad')
-      pad.querySelector('div.brief').textContent=story
-      for(const label of pad.querySelectorAll('label.brief[for^="team"]')){
-        const team=byId.get(Number(label.htmlFor.slice(4)))
-        label.querySelector('b').textContent=team.wins+' W · '+(team.played-team.wins)+' L'
-        label.querySelector('small').textContent='#'+team.row.firstElementChild.textContent+' in standings'
+  const remaining=rounds.flat().filter(id=>!finished(fixture(id))).map(id=>id.slice(-2).split('').map(Number))
+  const race=playoffRace(teams.map((_,i)=>byId.get(i)),remaining)
+  const statusNames={Q:'Qualified',W:'Win and qualify',E:'Eliminated','–':'In contention'}
+  function outlook(id){
+    const r=race[id]
+    if(r.worst===1)return 'First place secured.'
+    if(r.code==='Q')return 'Semifinal spot secured.'
+    if(r.code==='E')return 'Out of playoff contention.'
+    if(r.next<0)return 'Awaiting other results or a tie-break.'
+    if(r.code==='W')return 'A win secures a semifinal spot.'
+    if(r.lossBest>4 && r.clinch)return 'Must win. A win by '+r.clinch+' or more guarantees a spot. A narrower win may be enough.'
+    if(r.lossBest>4)return 'Must win to stay in contention.'
+    return 'Qualification depends on the remaining results.'
+  }
+  for(const team of rows){
+    const badge=document.createElement('span')
+    badge.className='race-tag'
+    badge.dataset.code=badge.textContent=race[team.id].code
+    badge.setAttribute('aria-label',statusNames[badge.textContent])
+    badge.title=statusNames[badge.textContent]
+    team.row.querySelector('.mini').after(badge)
+  }
+  const column=document.createElement('span')
+  column.textContent='SF'
+  column.title='Semifinal status'
+  heading.children[1].after(column)
+  const guide=document.createElement('div')
+  guide.className='race-key'
+  for(const code of ['Q','W','–','E']){
+    const label=document.createElement('span')
+    label.innerHTML='<b class="race-tag" data-code="'+code+'">'+code+'</b>'+statusNames[code]
+    guide.append(label)
+  }
+  anchor.after(guide)
+  const capNote='Demo rule · First to 25, win by two. At 26–26, the next point wins.'
+  rules.insertAdjacentHTML('beforeend','<p>'+capNote+'</p>')
+  for(const id of rounds.flat().filter(id=>id.startsWith('pre')&&!finished(fixture(id)))){
+    const pad=document.querySelector('.'+id+' .pad')
+    const info=pad.querySelector('div.brief')
+    const ids=id.slice(-2).split('').map(Number)
+    const immediate=ids.every(i=>race[i].next===remaining.findIndex(g=>g[0]===ids[0]&&g[1]===ids[1]))
+    if(immediate){
+      info.replaceChildren()
+      for(const i of ids){
+        const item=document.createElement('div')
+        item.className='race-line'
+        const name=document.createElement('strong')
+        name.textContent=teams[i].replaceAll('-',' ')
+        item.append(name,outlook(i))
+        info.append(item)
       }
+      if(ids.some(i=>race[i].code==='–'&&race[i].clinch))info.insertAdjacentHTML('beforeend','<div class="race-note">'+capNote+'</div>')
+    }
+    for(const label of pad.querySelectorAll('label.brief[for^="team"]')){
+      const team=byId.get(Number(label.htmlFor.slice(4)))
+      label.querySelector('b').textContent=team.wins+' W · '+(team.played-team.wins)+' L'
+      label.querySelector('small').textContent='#'+team.row.firstElementChild.textContent+' in standings'
+    }
+  }
+  if(closed){
+    for(const id of rounds[4]){
+      const pad=document.querySelector('.'+id+' .pad')
       for(const h of pad.querySelectorAll('h3')){
         const team=teams.indexOf(h.textContent.trim().replaceAll(' ','-'))
         const recent=rounds[3].find(k=>k.endsWith(String(team))||k.at(-2)===String(team))

@@ -137,3 +137,14 @@
 #app .matches .pad{min-height:60svh;align-content:start}
 #app .dashboard .last-round>.matchCard.pending{grid-column:1/-1}
 #app .dashboard .last-round .cardlist .battle{border-radius:15px}
+#app .standings .leagueRow{grid-template-columns:6% 46% 9% 9% 9% 9% 12%}
+#app .standings .race-tag{display:inline-grid;place-items:center;justify-self:center;border-radius:6px;background:#1b1b22;color:#bbbcc4;font:700 11px Jakarta;width:20px;height:20px}
+#app .standings [data-code="Q"]{color:var(--lime);background:#222a0a}
+#app .standings [data-code="W"]{color:#ffda7b;background:#30230e}
+#app .standings [data-code="E"]{color:#ff7984;background:#32131b}
+#app .race-key{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:15px 0;color:#c9cad1;font-size:12px}
+#app .race-key>span{display:flex;align-items:center;gap:7px}
+#app .race-line strong{display:block;color:var(--lime);margin-bottom:3px}
+#app .race-line+.race-line,#app .race-note{margin-top:12px;padding-top:12px;border-top:1px solid #303038}
+#app .race-note{font-size:12px;color:#bebec9}
+@media(min-width:700px){#app .race-key{grid-template-columns:repeat(4,1fr)}}

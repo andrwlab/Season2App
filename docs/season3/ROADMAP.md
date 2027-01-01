@@ -10,7 +10,7 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 - [ ] Unificar resultados, perfiles, previas y tabla en una misma fuente. Recalcular al cerrar, corregir o reabrir un partido.
 - [x] Simular el cierre de MD4 y la apertura de MD5 con `?scenario=md5`. Los dos partidos simulados solo aportan marcadores.
 - [ ] Activar la siguiente jornada cuando se confirmen todos los resultados de la anterior. MD1 se activa desde el inicio. Mantener el arte de victoria hasta el día de la siguiente jornada.
-- [ ] Calcular clasificación matemática y eliminación con todos los partidos restantes. Distinguir puesto provisional, cupo asegurado y eliminación. Mostrar qué necesita cada equipo en la previa. Validar que un resultado parcial nunca selle un cupo.
+- [x] Demo de jornadas 4 y 5. Calcular clasificación matemática y eliminación con todos los partidos restantes. Distinguir puesto provisional, cupo asegurado y eliminación. Mostrar qué necesita cada equipo en la previa. Validar que un resultado parcial nunca selle un cupo.
 
 ## 2. Playoffs
 
@@ -38,3 +38,5 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 - [ ] Ensayar torneo completo con anotador y espectadores, incluyendo correcciones y pérdida de conexión.
 - [ ] Validar en Safari de iPhone y tablets reales en ambas orientaciones.
 - [ ] Revisar datos y permisos, retirar datos de prueba de producción y verificar publicación.
+
+- [ ] Confirmar el tope provisional de 27 para fase regular. Simulación a 25, ventaja de dos hasta 26–26, punto decisivo en 27. La demo no aplica este límite al anotador real.
