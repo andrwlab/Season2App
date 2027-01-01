@@ -18,7 +18,7 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 - [x] Demo visual con `?scenario=playoffs&view=matches&md=6`. Las previas usan escudos y texturas. Solo al iniciar el partido aparecen las mascotas enfrentadas. Los cruces y horarios son ilustrativos.
 
 - [ ] Generar el cuadro interactivo al confirmar las 15 finales de la fase regular y resolver empates. Mantener la clasificación regular separada de playoffs.
-- [x] Eliminatorias al mejor de tres. Demo con puntos actuales, parciales y sets ganados.
+- [x] Eliminatorias al mejor de tres. Demo con parciales visibles, estadísticas simuladas por equipo y jugador, destacado y corona exclusiva del campeón de la final.
 - [x] Formato provisional. Semifinales y bronce a 15, 15 y 10. Final a 25, 25 y 15. El tope de fase regular queda fuera de playoffs.
 - [ ] Conectar el avance de ganadores y perdedores.
 - [ ] Identidad visual por fase, presentación del campeón y podio.

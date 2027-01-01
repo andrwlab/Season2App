@@ -98,18 +98,88 @@
     return {sets,wins,ended,points}
   }
   function setHistory(sets){
-    const details=document.createElement('details')
-    details.className='set-history'
-    details.innerHTML='<summary>Set scores</summary>'
-    for(const [index,[a,b]] of sets.entries()){
-      const line=document.createElement('div')
-      line.innerHTML='<b class="'+(a>b?'ahead':'')+'">'+a+'</b><span>Set '+(index+1)+'</span><b class="'+(b>a?'ahead':'')+'">'+b+'</b>'
-      details.append(line)
+    const strip=document.createElement('div')
+    strip.className='set-history'
+    strip.innerHTML=sets.map(([a,b],i)=>`<div><span>Set ${i+1}</span><strong><b class="${a>b?'ahead':''}">${a}</b> – <b class="${b>a?'ahead':''}">${b}</b></strong></div>`).join('')
+    return strip
+  }
+  function crown(side,i){
+    side.classList.add('crowned')
+    const art=document.createElement('div')
+    art.className='victor'
+    art.style.setProperty('--x',[26,27,30,27,31,30][i]+'%')
+    art.style.setProperty('--angle',[-19,-14,-20,-12,-8,-9][i]+'deg')
+    art.innerHTML='<svg aria-label="Champion" role="img" viewBox="0 0 100 64"><path fill="#ffd463" stroke="#ffecac" stroke-width="2" d="M4 10 31 32 50 3 69 32 96 10 84 51H16Z"/><path fill="#c67e18" d="m4 10 28 40H16zm92 0L68 50h16zM50 4v46H32z"/><path fill="#fff0b2" d="M16 55h68v6H16z"/><path fill="#35210d" d="m50 25 6 9-6 9-6-9z"/></svg>'
+    side.append(art)
+  }
+  // Illustrative rallies only. Keep the playoff box score out of season totals.
+  function seriesStats(ids,{sets,points,ended,wins}){
+    const block=document.createElement('section')
+    block.className='series-stats'
+    const labels=['Stat points','Attacks','Blocks','Aces','Assists']
+    const groups=ids.map((id,k)=>{
+      const players=Array.from({length:8},(_,j)=>{
+        const link=document.querySelector('.directory label[for="person-c'+id+'p'+j+'-v"]')
+        const who=link.querySelector('.who').cloneNode(true)
+        return {who,target:link.htmlFor,stats:[0,0,0,0,0]}
+      })
+      const totals=[0,0,0,0,0]
+      const add=(j,col)=>{
+        for(const row of [players[j].stats,totals]){row[0]++;row[col]++}
+      }
+      const rallies=sets.reduce((sum,s)=>sum+s[k],points?.[k]||0)
+      for(let p=0;p<rallies;p++){
+        const type=[1,1,3,1,0,2,1,1,0,3,1,2,1][(p+id*3)%13]
+        if(!type)continue
+        const j=(id+[1,2,0,1,4,3,5,1,2,7,6][p%11])%8
+        add(j,type)
+        if(type===1 && p%4!==0)add((j+1+p%3)%8,4)
+      }
+      return {players:players.sort((a,b)=>b.stats[0]-a.stats[0]),totals}
+    })
+    function playerLink(p){
+      const link=document.createElement('label')
+      link.htmlFor=p.target
+      link.append(p.who.cloneNode(true))
+      return link
     }
-    return details
+    block.innerHTML='<h2>Team stats<small>All sets · Demo</small></h2><div class="series-compare">'+labels.map((name,j)=>{
+      const [a,b]=groups.map(g=>g.totals[j])
+      return `<div><b class="${a>b?'ahead':''}">${a}</b><span>${name}</span><b class="${b>a?'ahead':''}">${b}</b></div>`
+    }).join('')+'</div>'
+    if(ended){
+      const best=groups[Number(wins[1]>wins[0])].players[0]
+      const star=document.createElement('h2')
+      star.innerHTML='<small>Player of the match</small>'
+      star.className='series-star'
+      star.append(playerLink(best),best.stats[0]+' PTS')
+      block.append(star)
+    }
+    const boxes=document.createElement('div')
+    boxes.className='series-boxes'
+    groups.forEach(({players},k)=>{
+      const table=document.createElement('table')
+      table.innerHTML=`<caption><label for="team${ids[k]}"><i class="icon logo${ids[k]}"></i>${teams[ids[k]].replaceAll('-',' ')}</label></caption><thead><tr>${['Player','PTS','ATK','BLK','ACE','AST'].map(v=>'<th>'+v+'</th>').join('')}</tr></thead>`
+      const body=table.createTBody()
+      players.forEach(p=>{
+        const row=body.insertRow()
+        row.insertCell().append(playerLink(p))
+        p.stats.forEach(v=>row.insertCell().textContent=v)
+      })
+      boxes.append(table)
+    })
+    block.append(boxes)
+    return block
   }
   function playoffSample([id,a,b,time],title,n){
     const score=bestOfThree(id)
+    const variant=teams.indexOf(demoParams.get('champion'))
+    if(id==='final'&&score.ended&&variant>=0){
+      if(variant===b){
+        score.sets=score.sets.map(([x,y])=>[y,x])
+        score.wins.reverse()
+      }else a=variant
+    }
     const {sets,wins,ended,points}=score
     const live=!!points
     const started=live||ended
@@ -126,6 +196,10 @@
     else if(live)mid.innerHTML='<small class="series-live"><span class="live">Live</span> · Set '+(sets.length+1)+'</small><strong>'+points.join(' – ')+'</strong><small class="series-total">Sets '+wins.join(' – ')+'</small>'
     else mid.innerHTML='<small>Preview ›</small><strong>'+time+'</strong>'
     card.append(side(a),mid,side(b))
+    if(id==='final'&&ended){
+      const winner=Number(wins[1]>wins[0])
+      crown(card.querySelectorAll('.side')[winner],[a,b][winner])
+    }
     const target='playoff-'+id
     const radio=document.createElement('input')
     radio.type='radio'
@@ -140,6 +214,7 @@
     const banner=page.querySelector('.faceoff')
     banner.append(hero)
     if(sets.length)banner.after(setHistory(sets))
+    if(started)banner.parentNode.append(seriesStats([a,b],score))
     if(!started){
       const [regular,,decider]=playoffTargets[id]
       const format=document.createElement('p')
@@ -156,6 +231,7 @@
     const tile=document.createElement('div')
     tile.className='series-tile'
     tile.append(card)
+    if(sets.length)tile.append(setHistory(sets))
     tile.setAttribute('role','button')
     tile.tabIndex=0
     tile.onclick=()=>radio.click()
