@@ -19,7 +19,8 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 
 - [ ] Generar el cuadro interactivo al confirmar las 15 finales de la fase regular y resolver empates. Mantener la clasificación regular separada de playoffs.
 - [x] Eliminatorias al mejor de tres. Demo con puntos actuales, parciales y sets ganados.
-- [ ] Confirmar puntos de cada set por fase y conectar el avance de ganadores y perdedores.
+- [x] Formato provisional. Semifinales y bronce a 15, 15 y 10. Final a 25, 25 y 15. El tope de fase regular queda fuera de playoffs.
+- [ ] Conectar el avance de ganadores y perdedores.
 - [ ] Identidad visual por fase, presentación del campeón y podio.
 
 ## 3. Cierre e historial
