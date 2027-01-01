@@ -165,3 +165,22 @@
  #app .knockout .fixture.pending{min-height:182px}
  #app .knockout .fixture.pending .icon{height:84px;width:84px}
 }
+
+#app .series-tile{border-radius:16px;overflow:hidden;cursor:pointer;background:#000}
+#app .series-tile:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#app .matches .series-tile>.matchCard.fixture{margin:0;border-radius:0}
+#app .set-board{background:#111116;border-radius:15px;padding:8px 14px;margin:16px 0 0}
+#app .set-board.compact{margin:0;border-radius:0;border-top:1px solid #25252a;padding:4px 12px 7px}
+#app .set-board table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:clamp(13px,2.1vw,17px);line-height:1.3}
+#app .set-board :is(td,th){padding:11px 0;text-align:center;color:#b4b4bf;font-weight:500}
+#app .set-board.compact :is(td,th){padding:7px 0}
+#app .set-board th:first-child{width:43%;text-align:left}
+#app .set-board thead th{font-size:.8em;font-weight:700}
+#app .set-board tbody tr{border-top:1px solid #26262d}
+#app .set-board tbody th{color:white;font-size:.92em;font-weight:600}
+#app .set-board td.won{color:white;font-weight:800}
+#app .set-board .ongoing{background:#ffffff08;color:white;font-weight:700}
+#app .set-board th.ongoing{color:#ff606e}
+#app .set-board tr>:last-child{color:var(--lime);font-weight:800;width:15%;border-left:1px solid #303038}
+#app .set-board td:last-child{font-size:1.19em}
+@media(max-width:360px){#app .set-board tbody th{font-size:10.5px}#app .set-board{padding-inline:8px}}

@@ -76,18 +76,64 @@
     [['final',0,1,'4:00 PM']]
   ]
   const playoffViews=new Map()
+  // Display only. The organiser has not set scoring targets for this season.
+  const sampleSets={
+    sf1:[[15,10],[15,9]],
+    sf2:[[15,8],[11,15],[12,10]],
+    bronze:[[15,8],[11,15],[10,12]],
+    final:[[25,27],[25,15],[15,12]]
+  }
+  function bestOfThree(id){
+    const result=sampleSets[id]
+    const completed=demoParams.get('result')===id || demoParams.get('result')==='all'
+    const playing=!completed && demoParams.get('live')===id
+    const number=[1,2,3].includes(+demoParams.get('set'))?+demoParams.get('set'):2
+    const prior=number===3&&result.length===2?[[15,10],[12,15]]:result
+    const sets=completed?result:playing?prior.slice(0,number-1):[]
+    const wins=[0,0]
+    for(const [left,right] of sets)wins[left>right?0:1]++
+    const ended=wins.includes(2)
+    const points=playing&&!ended?[8,6]:null
+    return {sets,wins,ended,points}
+  }
+  function setBoard([a,b],{sets,wins,points},compact){
+    const block=document.createElement('div')
+    block.className='set-board'+(compact?' compact':'')
+    const names=[a,b].map(i=>teams[i].replaceAll('-',' '))
+    const shown=points?[...sets,points]:sets
+    const colNames=shown.map((_,i)=>'Set '+(i+1))
+    const table=document.createElement('table')
+    table.setAttribute('aria-label','Set scores · Best of three')
+    table.innerHTML='<thead><tr><th scope="col">Best of 3</th>'+colNames.map((s,j)=>'<th scope="col" class="'+(j===sets.length?'ongoing':'')+'">'+s+'</th>').join('')+'<th scope="col">Sets</th></tr></thead>'
+    const body=table.createTBody()
+    names.forEach((name,i)=>{
+      const tr=body.insertRow()
+      tr.innerHTML='<th scope="row">'+name+'</th>'+shown.map((pair,j)=>{
+        const state=j===sets.length?'ongoing':pair[i]>pair[1-i]?'won':''
+        return '<td class="'+state+'">'+pair[i]+'</td>'
+      }).join('')+'<td>'+wins[i]+'</td>'
+    })
+    block.append(table)
+    return block
+  }
   function playoffSample([id,a,b,time],title,n){
-    const live=demoParams.get('live')===id
+    const score=bestOfThree(id)
+    const {sets,wins,ended,points}=score
+    const live=!!points
+    const started=live||ended
+    const winner=wins[0]>wins[1]?a:b
     const card=document.createElement('div')
-    card.className='matchCard fixture '+(live?'battle livecard':'pending')
+    card.className='matchCard fixture '+(ended?'battle':live?'battle livecard':'pending')
     function side(i){
       const node=fixture(rounds[4].find(k=>k.slice(-2).includes(String(i)))).querySelector('.side[for="team'+i+'"]').cloneNode(true)
-      applyArt(node,i,live?'live':'preview')
+      applyArt(node,i,ended?(i===winner?'win':'loss'):live?'live':'preview')
       return node
     }
     const mid=document.createElement('div')
     mid.className='middle'
-    mid.innerHTML=live?'<small><span class="live">Live</span></small><strong>8 – 6</strong><small>Set 1</small>':'<small>Preview ›</small><strong>'+time+'</strong>'
+    if(ended)mid.innerHTML='<small>Final</small><strong>'+wins.join(' – ')+'</strong><small>Sets</small>'
+    else if(live)mid.innerHTML='<small><span class="live">Live</span></small><strong>'+points.join(' – ')+'</strong><small>Set '+(sets.length+1)+'</small>'
+    else mid.innerHTML='<small>Preview ›</small><strong>'+time+'</strong>'
     card.append(side(a),mid,side(b))
     const target='playoff-'+id
     const radio=document.createElement('input')
@@ -97,26 +143,36 @@
     document.getElementById('matches').after(radio)
     const page=document.createElement('div')
     page.className='screen matchView '+target
-    page.innerHTML='<div class="pad"><div class="returnbar"><label for="matches">‹ Matches</label><small>'+title+' · Demo</small></div><div class="faceoff"></div><h2>'+(live?'Live score':'What’s at stake')+'</h2><div class="brief"></div><footer>Playoff design demo · Illustrative matchup</footer></div>'
+    page.innerHTML='<div class="pad"><div class="returnbar"><label for="matches">‹ Matches</label><small>'+title+' · Demo</small></div><div class="faceoff"></div><h2>'+(ended?'Result':live?'Match situation':'What’s at stake')+'</h2><div class="brief"></div><footer>Playoff design demo · Illustrative matchup</footer></div>'
     const hero=card.cloneNode(true)
-    if(!live)hero.querySelector('small').textContent='Preview'
+    if(!started)hero.querySelector('small').textContent='Preview'
     page.querySelector('.faceoff').append(hero)
     const stakes=n===6?'The winner advances to the final. The other team plays for bronze.':n===7?'The winner takes the bronze medal.':'The winner takes the Season 3 championship.'
-    page.querySelector('.brief').textContent=(live?'Set 1 · '+teams[a].replaceAll('-',' ')+' leads 8–6. ':'')+stakes
+    const name=i=>teams[i].replaceAll('-',' ')
+    const finish=n===6?'advances to the final':n===7?'takes third place':'wins the championship'
+    const situation=sets.length===2?'One set each. The winner of this set wins the match.':
+      sets.length===1?name(winner)+' leads 1–0 and needs one more set to win.':'First team to win two sets wins the match.'
+    page.querySelector('.brief').textContent=ended?name(winner)+' wins '+Math.max(...wins)+'–'+Math.min(...wins)+' and '+finish+'.':live?situation:'Best of three. '+stakes
+    if(started)page.querySelector('.faceoff').after(setBoard([a,b],score,false))
+    page.querySelector('footer').textContent='Demo · Illustrative matchups and scores'
     list.closest('.screen').after(page)
     card.querySelectorAll('.side').forEach(s=>{
       s.removeAttribute('for')
       s.removeAttribute('role')
       s.removeAttribute('tabindex')
     })
-    card.setAttribute('role','button')
-    card.tabIndex=0
-    card.onclick=()=>radio.click()
-    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();radio.click()}}
+    const tile=document.createElement('div')
+    tile.className='series-tile'
+    tile.append(card)
+    if(started)tile.append(setBoard([a,b],score,true))
+    tile.setAttribute('role','button')
+    tile.tabIndex=0
+    tile.onclick=()=>radio.click()
+    tile.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();radio.click()}}
     const head=document.createElement('h2')
     head.textContent=title
     playoffViews.set(target,n)
-    return [head,card]
+    return [head,tile]
   }
   const mockStages=artworkDemo?samples.map((stage,i)=>stage.flatMap((match,j)=>playoffSample(match,pairs[i][j][2],6+i))):[]
   const stageTitle=document.querySelector('.matches .intro small')
@@ -144,7 +200,7 @@
     playoffs.hidden=!bracket
     if(bracket && artworkDemo){
       const note=document.createElement('p')
-      note.textContent='Design demo · Illustrative matchups and times'
+      note.textContent='Demo · Best of three · Illustrative fixtures'
       playoffs.replaceChildren(...mockStages[n-6],note)
     }else if(bracket){
       playoffs.innerHTML=bracket.map(([a,b,title])=>`<section><small>${title}</small><div><strong>${a}</strong><span>VS</span><strong>${b}</strong></div></section>`).join('')+
