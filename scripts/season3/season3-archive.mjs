@@ -1,4 +1,4 @@
-// Only historical results and the fullName field of archived public profiles.
+// Only historical results and the name fields of archived public profiles.
 import {readFileSync, writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const fixtures=JSON.parse(readFileSync(new URL('./archive.json',import.meta.url)))
@@ -85,13 +85,13 @@ const profiles=Object.values(identities).filter(([id])=>id)
 async function readNames(){
   const response=await fetch('https://firestore.googleapis.com/v1/'+root+':batchGet',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({documents:profiles.map(([id])=>root+'/players/'+id),mask:{fieldPaths:['fullName']}}),
+    body:JSON.stringify({documents:profiles.map(([id])=>root+'/players/'+id),mask:{fieldPaths:['fullName','name']}}),
     signal:AbortSignal.timeout(12000)
   })
   if(!response.ok) throw Error('HTTP '+response.status)
   const rows=await response.json()
   return new Map(rows.filter(r=>r.found).map(({found})=>[
-    found.name.split('/').pop(),found.fields?.fullName?.stringValue?.trim()
+    found.name.split('/').pop(),[found.fields?.fullName,found.fields?.name].map(v=>v?.stringValue?.trim()).filter(Boolean)
   ]))
 }
 const names=await readNames().catch(()=>new Map())
@@ -100,10 +100,10 @@ const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 let matched=0,legacy=0
 const labels=new Map()
 for(const [alias,[id,archived]] of Object.entries(identities)){
-  const current=names.get(id)
+  const current=names.get(id)?.find(v=>normalize(v)===normalize(archived))
   let display=archived
   if(!id) legacy++
-  else if(current&&normalize(current)===normalize(archived)){
+  else if(current){
     matched++
     display=current.normalize('NFC')
   }
@@ -117,4 +117,4 @@ const output=source.replace(/>(?:Player|Coach) \d{2}<\/a>/g,token=>{
 })
 assert(!/(?:Player|Coach) \d{2}/.test(output),'Unresolved archive alias')
 writeFileSync(file,output)
-console.log('Archive sync: profiles matched',matched,'legacy',legacy,'archive fallback',profiles.length-matched)
+console.log('Archive sync: profiles matched',matched,'documents',names.size,'with names',[...names.values()].filter(v=>v.length).length,'legacy',legacy,'archive fallback',profiles.length-matched)
