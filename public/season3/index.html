@@ -7,12 +7,9 @@
 <style>
 body{margin:0;background:#050507;color:#fff;font:600 16px Manrope,sans-serif}
 #launch,#launch *{box-sizing:border-box}
-#launch{min-height:100vh;min-height:100svh;display:grid;align-content:center;justify-items:center;padding: max(26px,env(safe-area-inset-top)) 5vw max(28px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 27%,#1a1d0d,transparent 50%),#050507;overflow:hidden}
-#launch h1{margin:0;line-height:0}
-#launch h1 img{width:clamp(155px,42vw,214px)}
-.arena{width:100vw;height:clamp(190px,33svh,370px);position:relative;display:grid;place-items:center;isolation:isolate}
-.arena img{height:75%;position:absolute;filter:drop-shadow(0 8px 14px #000)}
-.arena svg{position:absolute;width:100%;height:100%;z-index:-1;overflow:visible}
+#launch{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:100%;align-content:center;justify-items:center;padding: max(26px,env(safe-area-inset-top)) 5vw max(28px,env(safe-area-inset-bottom));background:black;overflow:hidden}
+#launch h1{margin:0 0 16px;line-height:0;width:min(100vw,62svh,710px)}
+#launch h1 img{width:100%;mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}
 .eyebrow{color:#d6ff24;font:700 12px Jakarta;letter-spacing:.26em;text-transform:uppercase;display:flex;align-items:center;gap:14px;margin:12px auto 0}
 .eyebrow:before,.eyebrow:after{content:"";width:32px;height:1px;background:#687629}
 #clock,.links{width:min(90vw,560px);display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
@@ -36,29 +33,15 @@ body{margin:0;background:#050507;color:#fff;font:600 16px Manrope,sans-serif}
 #legacy a:not([href]){text-decoration:none;cursor:inherit;pointer-events:none}
 #legacy .row{overflow-wrap:anywhere}
 #launch[hidden],#clock[hidden]{display:none}
-@media(max-height:540px) and (min-width:640px){
-#launch{grid-template-columns:38% 62%;padding:18px 4vw}
-.arena{grid-column:1;grid-row:1/6;width:100%;height:52vh}
-#launch h1 img{width:135px}
-#clock,.links{width:96%;margin:12px auto}
-#clock b{font-size:36px}.links a{padding:10px}
+@media(min-aspect-ratio:6/5) and (min-width:600px){
+#launch{grid-template-columns:50% 50%;padding:12px 3vw;align-items:center}
+#launch h1{grid-column:1;grid-row:1/5;width:min(100%,110svh,820px);margin:0}
+#clock,.links{width:min(94%,540px);margin:clamp(12px,3vh,32px) auto}
+#clock b{font-size:clamp(30px,5.2vw,68px)}.links a{padding:clamp(9px,1.5vw,22px);font-size:clamp(13px,1.75vw,18px);gap:6px}
 }
 </style></head><body>
 <main id="launch">
-<h1><img src="./assets/slo-tournament-2027.svg" alt="SLO Volleyball Tournament 2027"></h1>
-<div class="arena" aria-hidden="true">
-<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet">
-<defs>
-<radialGradient id="light"><stop stop-color="#d6ff24" stop-opacity=".36"/><stop offset="1" stop-color="#d6ff24" stop-opacity="0"/></radialGradient>
-<linearGradient id="line"><stop stop-color="#d6ff24" stop-opacity="0"/><stop offset=".5" stop-color="#d6ff24" stop-opacity=".7"/><stop offset="1" stop-color="#d6ff24" stop-opacity="0"/></linearGradient>
-<pattern id="net" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9V0H9" stroke="#caff45" opacity=".22" fill="none"/></pattern>
-</defs>
-<ellipse cx="300" cy="237" rx="330" ry="55" fill="url(#light)"/>
-<path d="M-150 244H750M-110 287L195 234H405L710 287M45 260H555M-90 280H690" stroke="url(#line)" fill="none"/>
-<path d="M30 248V164H570V248M30 204H570" stroke="url(#line)" fill="none" stroke-width="2"/>
-<path d="M30 164H570V204H30Z" fill="url(#net)"/>
-<ellipse cx="300" cy="268" rx="94" ry="9" fill="url(#light)"/>
-</svg><img src="./assets/712c609e2853.svg" alt=""></div>
+<h1><img src="./assets/first-serve.webp" width="1200" height="966" style="height:auto" alt="SLO Volleyball Tournament 2027"></h1>
 <p class="eyebrow" id="message">First serve in</p>
 <div id="clock" role="timer" aria-label="Time to first serve">
 <div><b>–</b><small>Days</small></div><div><b>–</b><small>Hours</small></div><div><b>–</b><small>Minutes</small></div><div><b>–</b><small>Seconds</small></div>
