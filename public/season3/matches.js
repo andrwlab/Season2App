@@ -581,7 +581,7 @@
       node.onclick=()=>document.getElementById('playoff-'+id).click()
       const [heading,tile]=playoffSample(match,title,stage+6)
       mockStages[stage].push(heading,tile)
-      homeTiles.push({heading,tile,priority:points?0:ended?2:1})
+      homeTiles.push({id,heading,tile,priority:points?0:ended?2:1})
       if(points){
         const h=document.createElement('h2')
         h.textContent='Live now'
@@ -599,8 +599,13 @@
       copy.hidden=false
       return copy
     }))
-    for(const {heading,tile} of homeTiles.sort((a,b)=>a.priority-b.priority)){
-      results.before(heading.cloneNode(true),copyTile(tile))
+    for(const {id,heading,tile} of homeTiles.sort((a,b)=>a.priority-b.priority)){
+      const copy=copyTile(tile)
+      if(playoffResults.size===4 && id!=='final'){
+        copy.classList.add('closed-result')
+        copy.querySelector('.fixture').classList.remove('battle')
+      }
+      results.before(heading.cloneNode(true),copy)
     }
     select(9)
   }
@@ -623,6 +628,27 @@
       '<button class="draw-link">Playoff bracket ›</button><h2>Playoff leaders<small>4 matches</small></h2>'+
       '<div class="closing-filters"><button>Students</button><button>All Players</button></div><div class="closing-list"></div>'
     panel.style.setProperty('--art','url("./assets/matches/'+teams[gold]+'/preview.webp")')
+    // Count prior titles from the existing crest, then add this final exactly once.
+    const mark=panel.querySelector('.closing-gold .icon')
+    const badge=document.createElement('div')
+    badge.className='champion-badge'
+    const titles=document.createElement('div')
+    titles.className='title-stars'
+    const oldStars=fixture(rounds[4].find(k=>k.slice(-2).includes(String(gold)))).querySelector('.side[for="team'+gold+'"] .crest').querySelectorAll('.star')
+    const newStar=document.querySelector('.crest .star').cloneNode(true)
+    newStar.querySelector('path').setAttribute('fill','#ffda68')
+    titles.append(...Array.from(oldStars,s=>s.cloneNode(true)),newStar)
+    titles.setAttribute('role','img')
+    titles.setAttribute('aria-label',titles.children.length===1?'1 title':titles.children.length+' titles')
+    mark.replaceWith(badge)
+    badge.append(titles,mark)
+    mark.style.setProperty('--shield',gold===0?'url("./assets/7f7fbf8b6eec.webp")':getComputedStyle(document.querySelector('.icon.logo'+gold)).backgroundImage)
+    // The current Home results reflect the new title. Archived matches keep their original stars.
+    home.querySelectorAll('.series-tile .crest,.cardlist .crest').forEach(c=>{
+      if(!c.querySelector('.logo'+gold))return
+      c.querySelectorAll('.star').forEach(star=>star.remove())
+      c.prepend(titles.cloneNode(true))
+    })
     panel.querySelector('.draw-link').onclick=openDraw
     const totals=new Map(),games=[]
     for(const [match,{groups,ids}] of playoffResults){

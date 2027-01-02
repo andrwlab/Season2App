@@ -202,7 +202,7 @@
  #app .draw-game{padding:10px 15px;gap:6px}
  #app .draw-game .icon{width:26px;height:26px}
 }
-#app .battle .side.champion:before{background-size:100% 100%,auto 80%;background-position:center,right 55%;mask-image:linear-gradient(90deg,black 72%,transparent),linear-gradient(transparent 11%,black 30%,black 75%,transparent 91%);mask-composite:intersect}
+#app .battle .side.champion:before{background-size:100% 100%,auto 80%;background-position:center,right 55%;mask-image:linear-gradient(90deg,black 72%,transparent),linear-gradient(transparent 10%,black 18%,black 75%,transparent 91%);mask-composite:intersect}
 #app .battle .side.champion:after{mask-image:linear-gradient(90deg,black 55%,transparent 97%),linear-gradient(black 62%,transparent 98%);mask-composite:intersect}
 #app .draw-game>span{justify-content:flex-start;text-align:left}
 #app .series-log article.live{background:transparent}
@@ -237,3 +237,29 @@
 #app .season-close .closing-gold label:first-child span{margin:0}
 #app .season-close .closing-list summary small{margin-right:0;text-align:left}
 #app .season-close .closing-list summary .icon{margin-left:0}
+
+/* Season recap */
+#app .closed-season .closed-result{background:#15151b}
+#app .closed-season .closed-result .fixture{border-radius:0;background:#15151b}
+#app .closed-season .closed-result .set-history{padding:8px 0 10px;border-bottom:0}
+#app .closed-season .closed-result .set-history>div{display:flex;align-items:center;justify-content:center;gap:5px}
+#app .closed-result .set-history span{margin:0;font-size:11px}
+#app .closed-result .set-history strong{font-size:13px}
+#app .closed-season .icon{border-radius:0}
+#app .closing-gold{border-color:#b28a3d;box-shadow:inset 0 1px #ffe49366,0 6px 24px #a465001c}
+#app .closing-gold:before{filter:grayscale(1) sepia(1) saturate(3.2) brightness(1.78)}
+#app .closing-gold label:first-child{padding:14px 8px 17px}
+#app .champion-badge{position:relative;isolation:isolate;flex:none;display:grid;justify-items:center;gap:5px}
+#app .champion-badge:before{content:"";position:absolute;inset:-18% -36%;z-index:-1;background:radial-gradient(ellipse,#fff5b8 0%,#ffbd37a1 32%,#ffae0026 53%,transparent 70%)}
+#app .closing-gold .champion-badge .icon{position:relative;background:var(--shield) center/contain no-repeat;filter:drop-shadow(0 -1px 0 #fff3c0) drop-shadow(0 2px 0 #7d4416) drop-shadow(0 5px 4px #000b)}
+#app .title-stars{display:flex;justify-content:center;gap:3px;pointer-events:none}
+#app .title-stars .star{position:static;width:10px;height:10px;display:block}
+#app .crest .title-stars{position:absolute;left:50%;transform:translateX(-50%);top:-12px}
+#app .champion-badge .title-stars{gap:6px;filter:drop-shadow(0 1px 2px #331800) drop-shadow(0 0 5px #ffc641a6)}
+#app .champion-badge .title-stars .star{width:clamp(16px,4.5vw,24px);height:auto}
+@media(prefers-reduced-motion:no-preference){
+ #app .champion-badge .icon:after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--shield) center/contain no-repeat;mask:var(--shield) center/contain no-repeat;background:linear-gradient(115deg,transparent 40%,#ffea9b4a 46%,#fffde4da 50%,#fff5b845 54%,transparent 60%) 100% 50%/350% 100% no-repeat;animation:champion-sheen 6s ease-in-out infinite}
+ #app .champion-badge:before{animation:champion-halo 3s ease-in-out infinite alternate}
+}
+@keyframes champion-sheen{0%,9%{background-position:100% 50%}35%,100%{background-position:0% 50%}}
+@keyframes champion-halo{from{opacity:.68}to{opacity:1}}
