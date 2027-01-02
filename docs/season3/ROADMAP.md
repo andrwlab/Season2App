@@ -17,14 +17,14 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 - [x] Navegación táctil entre jornadas, semifinales, tercer puesto y final con cruces provisionales.
 - [x] Demo visual con `?scenario=playoffs&view=matches&md=6`. Las previas usan escudos y texturas. Solo al iniciar el partido aparecen las mascotas enfrentadas. Los cruces y horarios son ilustrativos.
 
-- [ ] Recuperar el formato de fase regular en previa, directo y resultado. Mantener global y parciales visibles, últimos cinco puntos en vivo, estadísticas, líderes, destacado y récords cuando correspondan.
-- [ ] Al terminar la gran final, sustituir la corona por el fondo propio del campeón en tonos dorados y una estela dorada. Conservar los colores de la mascota, el rival y el centro negro. Aplicar al ganador de cualquiera de los dos lados. Diseño aprobado, implementación pendiente.
+- [x] Recuperar el formato de fase regular en previa, directo y resultado. Mantener global y parciales visibles, últimos cinco puntos en vivo, estadísticas, líderes y destacado en la demo. Récords pendientes en el bloque 3.
+- [x] Al terminar la gran final, sustituir la corona por el fondo propio del campeón en tonos dorados y una estela dorada. Conservar los colores de la mascota, el rival y el centro negro. Aplicar al ganador de cualquiera de los dos lados. Versión CSS de demostración.
 - Referencia opcional guardada para revisión futura en la biblioteca del proyecto, `Roaring Red Dragon Final Scoreboard.png`. La pose del dragón rugiendo en tres cuartos queda pendiente de aprobación.
 
-- [ ] Generar el cuadro interactivo al confirmar las 15 finales de la fase regular y resolver empates. Mantener la clasificación regular separada de playoffs.
-- [x] Eliminatorias al mejor de tres. Demo con parciales visibles, estadísticas simuladas por equipo y jugador, destacado y corona exclusiva del campeón de la final.
+- [x] Generar el cuadro de la demo interactivo al confirmar las 15 finales de la fase regular y resolver empates. Mantener la clasificación regular separada de playoffs.
+- [x] Eliminatorias al mejor de tres. Demo con parciales visibles, estadísticas simuladas por equipo y jugador, destacado y fondo dorado exclusivo del campeón.
 - [x] Formato provisional. Semifinales y bronce a 15, 15 y 10. Final a 25, 25 y 15. El tope de fase regular queda fuera de playoffs.
-- [ ] Conectar el avance de ganadores y perdedores.
+- [x] Conectar el avance de ganadores y perdedores en la demo. Probar con `?scenario=playoffs&view=matches&md=9&result=all&upset=sf2`.
 - [ ] Identidad visual por fase, presentación del campeón y podio.
 
 ## 3. Cierre e historial

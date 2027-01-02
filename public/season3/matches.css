@@ -177,19 +177,32 @@
 #app .set-history>div+div{border-left:1px solid #25252c}
 #app .set-history span{display:block;font-size:12px;color:#bfbfc8;margin-bottom:4px}
 #app .set-history strong{font-size:17px}
-#app :is(.set-history,.series-compare) .ahead,#app .series-boxes td:nth-child(2){color:var(--lime)}
-#app .series-compare>div{display:grid;grid-template-columns:1fr 2fr 1fr;text-align:center;padding:10px;border-bottom:1px solid #202027}
-#app .series-compare span{font-size:14px;color:#cccbd3}
-#app .series-stats .series-star{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:17px}
-#app .series-star small{grid-column:1/-1;color:#ffd676}
-#app .series-boxes{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr))}
-#app .series-boxes table{width:100%;border-collapse:collapse;font-size:clamp(12px,3.4vw,15px);table-layout:fixed}
-#app .series-boxes caption label{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;padding:20px 0 10px}
-#app .series-boxes .icon{width:34px;height:34px}
-#app .series-boxes :is(td,th){text-align:center;padding:12px 0;border-bottom:1px solid #222228}
-#app .series-boxes th{font-size:11px;color:#babac4}
-#app .series-boxes :is(th,td):first-child{width:43%;text-align:left}
-#app .battle .side.crowned:before{display:none}
-#app .crowned .victor{container-type:size;position:absolute;inset:0 56% 0 0;z-index:-1;pointer-events:none;background:linear-gradient(transparent 55%,black 95%),var(--animal) right bottom/auto 78% no-repeat;mask-image:linear-gradient(90deg,black 82%,transparent)}
-#app .crowned:last-child .victor{inset:0 0 0 56%;transform:scaleX(-1)}
-#app .crowned .victor svg{position:absolute;left:max(22%,calc(100% - 62cqh - 30% + var(--x)));top:3%;height:22%;width:auto;transform:translateX(-50%) rotate(var(--angle));filter:drop-shadow(0 2px 3px #000)}
+#app :is(.set-history,.draw-game) .ahead,#app .draw-link{color:var(--lime)}
+#app .draw-link{display:block;background:none;border:0;font:700 14px Jakarta;cursor:pointer;margin:-12px 0 12px auto;padding:10px 0}
+#app .draw{display:grid;gap:12px;grid-template-columns:1fr 1fr;align-items:center}
+#app .draw>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#app .draw-game{display:grid;gap:12px;text-align:left;background:#141419;color:white;border-radius:14px;padding:13px;width:100%;border:1px solid #26262c;font:600 14px Jakarta;cursor:pointer;margin:5px 0}
+#app .draw-game:disabled{cursor:default;color:#acacb7}
+#app .draw-game small,#app .draw-game span{display:flex;align-items:center;gap:6px}
+#app .draw-game small{color:#bdbdc6;justify-content:space-between;border-bottom:1px solid #303034;padding-bottom:9px}
+#app .draw-game em{font-style:normal;color:var(--lime)}
+#app .draw-game b{margin-left:auto;font-size:18px}
+#app .draw-game .icon{flex:none;width:32px;height:32px}
+#app .draw>div:nth-child(2) .draw-game{border-color:#866935}
+#app .series-chart svg{width:100%;max-height:155px}
+#app .series-log,#app .series-chart{grid-column:1/-1}
+#app .series-tile .matchCard.fixture{margin:0}
+#app .series-tile .side{pointer-events:none}
+#app .series-tile .battle .side:before,#app .screen[class*="playoff-"] .battle .side:before{background-size:100% 100%,100% auto;background-position:center,right center}
+#app .battle .side.champion:after{content:"";position:absolute;inset:0 56% 0 0;z-index:-2;background:radial-gradient(ellipse at 20% 60%,transparent 45%,#ffd975 46%,transparent 48%),var(--texture) center/cover,#c28a32;background-blend-mode:screen,luminosity,normal;filter:sepia(1) saturate(3.4) brightness(1.35);mask-image:linear-gradient(90deg,black 55%,transparent 97%);pointer-events:none}
+#app .battle .side.champion:last-child:after{inset:0 0 0 56%;transform:scaleX(-1)}
+#app .battle .side.champion:before{mask-image:linear-gradient(90deg,#000 74%,transparent),linear-gradient(transparent 3%,black 31%,black 81%,transparent);mask-composite:intersect}
+@media(max-width:600px){
+ #app .draw,#app .draw>div:first-child{grid-template-columns:1fr;gap:4px}
+ #app .draw-game{padding:10px 15px;gap:6px}
+ #app .draw-game .icon{width:26px;height:26px}
+}
+#app .battle .side.champion:before{background-size:100% 100%,auto 80%;background-position:center,right 55%;mask-image:linear-gradient(90deg,black 72%,transparent),linear-gradient(transparent 11%,black 30%,black 75%,transparent 91%);mask-composite:intersect}
+#app .battle .side.champion:after{mask-image:linear-gradient(90deg,black 55%,transparent 97%),linear-gradient(black 62%,transparent 98%);mask-composite:intersect}
+#app .draw-game>span{justify-content:flex-start;text-align:left}
+#app .series-log article.live{background:transparent}
