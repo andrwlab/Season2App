@@ -110,6 +110,7 @@
     return strip
   }
   // Illustrative rallies only. Keep the playoff box score out of season totals.
+  const playoffResults=new Map()
   function seriesStats(id,ids,{sets,points,ended,wins}){
     const groups=ids.map((id,k)=>{
       const players=Array.from({length:8},(_,j)=>{
@@ -133,6 +134,7 @@
       }
       return {events,players:players.sort((a,b)=>b.stats[0]-a.stats[0]),totals}
     })
+    if(ended)playoffResults.set(id,{groups,ids,wins})
     const colors=ids.map(i=>['#ff4437','#188aff','#86db14','#fe197d','#a7dfff','#ac78ee'][i])
     const view=document.querySelector('.match01 .duel').cloneNode(true)
     view.querySelector('.faceoff').remove()
@@ -602,6 +604,68 @@
     }
     select(9)
   }
+  function seasonClose(){
+    const podium=[]
+    for(const id of ['final','bronze']){
+      const {ids,wins}=playoffResults.get(id)
+      const winner=wins.indexOf(2)
+      podium.push(ids[winner])
+      if(id==='final')podium.push(ids[1-winner])
+    }
+    const [gold,silver,bronze]=podium
+    const panel=document.createElement('div')
+    panel.className='season-close'
+    const trophy='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12v5a6 6 0 0 1-12 0Z M6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>'
+    const crest=i=>'<i class="icon logo'+i+'"></i>'
+    const medal=(i,n)=>'<label for="team'+i+'">'+crest(i)+'<span><small>'+n+'</small>'+nameOf(i)+'</span></label>'
+    panel.innerHTML='<div class="closing-gold"><label for="team'+gold+'">'+crest(gold)+'<span><small>'+trophy+' SEASON 3 CHAMPIONS</small><strong>'+nameOf(gold)+'</strong></span></label><label for="playoff-final">Final · '+playoffResults.get('final').wins.slice().sort().reverse().join(' – ')+' vs '+nameOf(silver)+' ›</label></div>'+
+      '<div class="closing-medals">'+medal(silver,'2nd place')+medal(bronze,'3rd place')+'</div>'+
+      '<button class="draw-link">Playoff bracket ›</button><h2>Playoff leaders<small>4 matches</small></h2>'+
+      '<div class="closing-filters"><button>Students</button><button>All Players</button></div><div class="closing-list"></div>'
+    panel.style.setProperty('--art','url("./assets/matches/'+teams[gold]+'/preview.webp")')
+    panel.querySelector('.draw-link').onclick=openDraw
+    const totals=new Map(),games=[]
+    for(const [match,{groups,ids}] of playoffResults){
+      groups.forEach(({players},k)=>players.forEach(({target,who,stats})=>{
+        const player={target,team:ids[k],name:who.textContent,staff:who.classList.contains('staff')}
+        games.push({...player,match,stats})
+        if(!totals.has(target))totals.set(target,{...player,stats:[0,0,0,0,0]})
+        stats.forEach((v,j)=>totals.get(target).stats[j]+=v)
+      }))
+    }
+    const filters=panel.querySelectorAll('.closing-filters button')
+    const names=['Points','Attacks','Blocks','Aces','Assists']
+    function display(all){
+      filters.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===all)))
+      const eligible=p=>all||!p.staff
+      const players=[...totals.values()].filter(eligible)
+      const pool=all?'postap':'postst'
+      const previous=new Map([...document.querySelectorAll('#records .'+pool+' summary')].map(s=>[s.querySelector('header').firstChild.textContent.trim(),Number(s.querySelector('.place b').textContent)]))
+      const records=[]
+      const html=names.map((name,j)=>{
+        const best=Math.max(...games.filter(eligible).map(p=>p.stats[j]))
+        if(best>previous.get(name)){
+          for(const p of games.filter(p=>eligible(p)&&p.stats[j]===best)){
+            records.push('<label for="playoff-'+p.match+'">'+crest(p.team)+'<span>'+p.name+'<small>'+name+' · '+({sf1:'Semifinal 1',sf2:'Semifinal 2',bronze:'Third place',final:'Final'})[p.match]+'</small></span><b><s>'+previous.get(name)+'</s> '+best+' ›</b></label>')
+          }
+        }
+        const sorted=players.slice().sort((a,b)=>b.stats[j]-a.stats[j])
+        const rows=sorted.filter(p=>p.stats[j]>0&&p.stats[j]>=sorted[2].stats[j]).map(p=>{
+          const rank=1+sorted.findIndex(x=>x.stats[j]===p.stats[j])
+          return '<label for="'+p.target+'"><small>#'+rank+'</small>'+crest(p.team)+'<span class="'+(p.staff?'staff':'')+'">'+p.name+'</span><b>'+p.stats[j]+' ›</b></label>'
+        })
+        const top=sorted.filter(p=>p.stats[j]===sorted[0].stats[j])
+        return '<details><summary><small>'+name+'</small>'+crest(top[0].team)+'<span>'+top[0].name+(top.length>1?' +'+(top.length-1):'')+'</span><b>'+top[0].stats[j]+'</b></summary>'+rows.join('')+'</details>'
+      }).join('')
+      panel.querySelector('.closing-list').innerHTML=html+'<h2>Playoff records<small>Single match</small></h2>'+(records.join('')||'<p>No new records.</p>')+'<p>Simulated stats · Compared with Seasons 1 & 2</p>'
+    }
+    filters.forEach((b,k)=>b.onclick=()=>display(k))
+    display(0)
+    home.classList.add('closed-season')
+    home.querySelector('h2').innerHTML='Season 3<small>Final results · Demo</small>'
+    home.querySelector('h2').after(panel)
+  }
+  if(artworkDemo&&playoffResults.size===4)seasonClose()
   const finals=[]
   document.querySelectorAll('.screen .matchCard').forEach(card=>{
     const mid=card.querySelector('.middle')

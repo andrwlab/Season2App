@@ -25,7 +25,8 @@ Plan de trabajo en orden de ejecución. La vista pública utiliza datos de demos
 - [x] Eliminatorias al mejor de tres. Demo con parciales visibles, estadísticas simuladas por equipo y jugador, destacado y fondo dorado exclusivo del campeón.
 - [x] Formato provisional. Semifinales y bronce a 15, 15 y 10. Final a 25, 25 y 15. El tope de fase regular queda fuera de playoffs.
 - [x] Conectar el avance de ganadores y perdedores en la demo. Probar con `?scenario=playoffs&view=matches&md=9&result=all&upset=sf2`.
-- [ ] Identidad visual por fase, presentación del campeón y podio.
+- [x] Presentación del campeón y podio en Home tras los cuatro resultados de playoffs de la demo.
+- [x] Top 3 con empates y récords de partido de playoffs por grupo en Home. Las marcas simuladas se comparan con el archivo sin modificarlo.
 
 ## 3. Cierre e historial
 

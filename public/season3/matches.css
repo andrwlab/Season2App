@@ -206,3 +206,34 @@
 #app .battle .side.champion:after{mask-image:linear-gradient(90deg,black 55%,transparent 97%),linear-gradient(black 62%,transparent 98%);mask-composite:intersect}
 #app .draw-game>span{justify-content:flex-start;text-align:left}
 #app .series-log article.live{background:transparent}
+#app .dashboard .pad.closed-season>*{grid-column:1/-1;grid-row:auto}
+#app .season-close{max-width:900px;width:100%;margin-inline:auto}
+#app .closing-gold{position:relative;isolation:isolate;background:black;overflow:hidden;border-radius:18px;border:1px solid #795e2e}
+#app .closing-gold:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent,#000b 44%,#0004),var(--art) center/cover;filter:grayscale(1) sepia(1) saturate(3.4) brightness(1.55)}
+#app .closing-gold label:first-child{display:flex;align-items:center;justify-content:center;gap:4%;padding:22px 8px}
+#app .closing-gold .icon{width:clamp(80px,24vw,150px);height:clamp(80px,24vw,150px);filter:drop-shadow(0 5px 8px #000)}
+#app .closing-gold small{display:flex;align-items:center;gap:6px;font-size:clamp(9px,2.5vw,14px);letter-spacing:.09em;color:#ffdf86;font-weight:800}
+#app .closing-gold strong{display:block;font-size:clamp(17px,5.3vw,38px);letter-spacing:-.05em;margin-top:5px}
+#app .closing-gold label:last-child{display:block;text-align:center;padding:13px;background:#0009;font-size:14px}
+#app .closing-medals,#app .closing-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#141419;padding:4px;border-radius:13px;margin:10px 0 14px}
+#app .closing-medals label{display:flex;align-items:center;justify-content:center;gap:6px;font-size:clamp(11px,3.1vw,16px);padding:10px 0;font-weight:700}
+#app .closing-medals label+label{border-left:1px solid #333}
+#app .closing-medals small,#app .closing-list small{display:block;font-size:12px;color:#c2c3cd}
+#app .closing-medals label+label small{color:#e8ae84}
+#app .closing-medals .icon{width:clamp(28px,9vw,52px);height:clamp(28px,9vw,52px);flex:none}
+#app .closing-filters button{border:0;background:none;color:white;font:700 14px Jakarta;padding:11px;border-radius:10px;cursor:pointer}
+#app .closing-filters button[aria-pressed=true]{background:var(--lime);color:black}
+#app .closing-list :is(summary,label){display:flex;gap:10px;align-items:center;cursor:pointer;padding:11px 4px;border-bottom:1px solid #212126;font-size:14px;font-weight:600}
+#app .closing-list summary::-webkit-details-marker{display:none}
+#app .closing-list .icon{width:30px;height:30px}
+#app .closing-list summary small{width:21%}
+#app .closing-list b{margin-left:auto;font-size:17px;color:var(--lime)}
+#app .closing-list summary:after{content:"";border:solid #aaa;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);margin:0 6px}
+#app .closing-list details[open] summary:after{transform:rotate(225deg)}
+#app .closing-list details label{padding-left:10%;background:#101014}
+#app .closing-list s,#app .closing-list p{font-size:12px;color:#aaa;font-weight:500;text-align:center}
+#app .season-close label,#app .season-close .icon,#app .season-close summary small{margin:0}
+#app .season-close .closing-gold label:first-child{display:flex;width:100%;box-sizing:border-box;justify-content:center}
+#app .season-close .closing-gold label:first-child span{margin:0}
+#app .season-close .closing-list summary small{margin-right:0;text-align:left}
+#app .season-close .closing-list summary .icon{margin-left:0}
