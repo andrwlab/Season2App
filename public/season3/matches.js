@@ -28,7 +28,7 @@
   if(closed){
     for(const [id,score] of simulated){
       const card=fixture(id)
-      card.classList.remove('livecard')
+      card.classList.remove('livecard','pending')
       card.querySelector('.middle').innerHTML='<small>Final</small><strong>'+score.join(' – ')+'</strong><small>1 set</small>'
       const pad=document.querySelector('.'+id+'.matchView .pad')
       const hero=document.createElement('div')
@@ -629,9 +629,12 @@
         part.onkeydown=null
       }
     }
-    if(closed && day(id)===4 && card.closest('.dashboard'))card.classList.add('latest')
-    const pending=id.startsWith('pre') && !finished(card)
-    const live=card.classList.contains('livecard')||!!mid.querySelector('.live')
+    if(closed && day(id)===4 && card.closest('.dashboard,.matches'))card.classList.add('latest')
+    const complete=finished(card)
+    const live=!complete && (card.classList.contains('livecard')||!!mid.querySelector('.live'))
+    const pending=!complete && !live
+    card.classList.remove('pending','livecard','battle','secondary')
+    card.classList.toggle('livecard',live)
     card.style.removeProperty('background')
     card.classList.add('fixture')
     const art=(side,state)=>applyArt(side,teamIndices.get(side),state)
