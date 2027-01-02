@@ -1,4 +1,4 @@
-// Only public scores from the 19 archived fixtures. Never read players or drafts.
+// Only historical results and the fullName field of archived public profiles.
 import {readFileSync, writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const fixtures=JSON.parse(readFileSync(new URL('./archive.json',import.meta.url)))
@@ -78,3 +78,43 @@ try{
   console.warn('Archive fallback:',error.message)
   if(process.env.REQUIRE_ARCHIVE==='1')process.exitCode=1
 }
+
+// The original aliases were numbered by name length. Keep that mapping frozen.
+const identities=JSON.parse(readFileSync(new URL('./identities.json',import.meta.url)))
+const profiles=Object.values(identities).filter(([id])=>id)
+async function readNames(){
+  const response=await fetch('https://firestore.googleapis.com/v1/'+root+':batchGet',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({documents:profiles.map(([id])=>root+'/players/'+id),mask:{fieldPaths:['fullName']}}),
+    signal:AbortSignal.timeout(12000)
+  })
+  if(!response.ok) throw Error('HTTP '+response.status)
+  const rows=await response.json()
+  return new Map(rows.filter(r=>r.found).map(({found})=>[
+    found.name.split('/').pop(),found.fields?.fullName?.stringValue?.trim()
+  ]))
+}
+const names=await readNames().catch(()=>new Map())
+const normalize=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim()
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let matched=0,legacy=0
+const labels=new Map()
+for(const [alias,[id,archived]] of Object.entries(identities)){
+  const current=names.get(id)
+  let display=archived
+  if(!id) legacy++
+  else if(current&&normalize(current)===normalize(archived)){
+    matched++
+    display=current.normalize('NFC')
+  }
+  labels.set(alias,escapeText(display))
+}
+const source=readFileSync(file,'utf8')
+const output=source.replace(/>(?:Player|Coach) \d{2}<\/a>/g,token=>{
+  const alias=token.slice(1,-4)
+  assert(labels.has(alias),'Unknown player alias')
+  return '>'+labels.get(alias)+'</a>'
+})
+assert(!/(?:Player|Coach) \d{2}/.test(output),'Unresolved archive alias')
+writeFileSync(file,output)
+console.log('Archive sync: profiles matched',matched,'legacy',legacy,'archive fallback',profiles.length-matched)
